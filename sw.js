@@ -4,33 +4,35 @@
  * Paigaldamisel salvestatakse brauseri vahemällu kõik rakenduse failid (FAILID).
  * Leht ise (index.html) ja config.js loetakse alati kõigepealt võrgust (et uuendused
  * jõuaksid kohe kohale) ja ainult siis vahemälust, kui võrku pole. Ülejäänud failid
- * on versiooninumbriga (?v=41) ja tulevad otse vahemälust – kiire avanemine.
+ * on versiooninumbriga (?v=42) ja tulevad otse vahemälust – kiire avanemine.
  * API päringud (script.google.com) käivad alati otse serverisse, neid ei puudutata.
  *
  * UUENDAMISEL: tõsta VERSIOON ja ?v= numbrid siin ja failis index.html.
  */
-var VERSIOON = 'laosusteem-v41';
+var VERSIOON = 'laosusteem-v42';
 var FAILID = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'css/app.css?v=41',
-  'js/config.js?v=41',
-  'js/api.js?v=41',
-  'js/app.js?v=41',
-  'js/andmed.js?v=41',
-  'js/jarjekord.js?v=41',
-  'js/tooted.js?v=41',
-  'js/riiulid.js?v=41',
-  'js/import.js?v=41',
+  'css/app.css?v=42',
+  'js/config.js?v=42',
+  'js/api.js?v=42',
+  'js/app.js?v=42',
+  'js/andmed.js?v=42',
+  'js/jarjekord.js?v=42',
+  'js/tooted.js?v=42',
+  'js/riiulid.js?v=42',
+  'js/import.js?v=42',
+  'js/vendor/zxing-reader.min.js?v=3.1.6',
+  'js/vendor/zxing_reader.wasm?v=3.1.6',
   'js/vendor/html5-qrcode.min.js?v=2.3.8',
-  'js/skanner.js?v=41',
-  'js/skannimine.js?v=41',
+  'js/skanner.js?v=42',
+  'js/skannimine.js?v=42',
   'js/vendor/jsbarcode.all.min.js?v=3.11.6',
   'js/vendor/qrcode.js?v=1.4.4',
-  'js/sildid.js?v=41',
-  'js/ulevaated.js?v=41',
-  'js/konfliktid.js?v=41',
+  'js/sildid.js?v=42',
+  'js/ulevaated.js?v=42',
+  'js/konfliktid.js?v=42',
   'ikoonid/ikoon-192.png',
   'ikoonid/ikoon-512.png',
   'ikoonid/favicon-32.png',
