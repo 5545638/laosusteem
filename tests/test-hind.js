@@ -118,4 +118,11 @@ test('saldo ≤ 0 → uus hind asendab keskmise', () => {
   liigu({ toote_id: t, tyyp: 'SISSE', kogus: 1, uhikuhind: 20 });
   assert.strictEqual(toode(t).hind, 20);
 });
+test('toote lisamisel hind (koma) salvestub; vigane hind → viga', () => {
+  const t = A('tooted.lisa', { kood: 'HIND4', nimetus: 'Määre', tyyp: 'VARUOSA', uhikuhind: '8,90' }, mati).data[0].id;
+  assert.strictEqual(toode(t).hind, 8.9);
+  assert.strictEqual(A('tooted.lisa', { kood: 'HIND5', nimetus: 'X', tyyp: 'VARUOSA', uhikuhind: 'abc' }).ok, false);
+  const tr = A('tooted.lisa', { nimetus: 'Trell', tyyp: 'TÖÖRIIST', uhikuhind: '99' }).data[0].id;
+  assert.strictEqual(toode(tr).hind, null); // tööriistale hinda ei panda
+});
 console.log(ok + ' testi läbis');

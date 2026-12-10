@@ -167,11 +167,13 @@
         komplekt_id: tyyp === 'TÖÖRIIST' && eel.komplekt_id ? eel.komplekt_id : '', // uus osa otse komplekti
         miinimumkogus: tyyp === 'VARUOSA' ? v.miinimumkogus.value : '',
         algsaldo: admin && tyyp === 'VARUOSA' ? v.algsaldo.value : '',
+        uhikuhind: tyyp === 'VARUOSA' ? LAO.loeHind(v.hind.value) : '',
         eksemplare: tyyp === 'TÖÖRIIST' && !v.kood.value.trim() ? v.eksemplare.value : 1
       };
       // Skannimisel võib nime jätta tühjaks – toode saab ajutise nime, päris nime lisab admin hiljem
       if (!data.nimetus && kohe && data.kood) data.nimetus = LAO.nimetaNimi(data.kood);
       if (!data.nimetus) { v.nimetus.focus(); return Promise.reject(new Error('Nimetus on kohustuslik.')); }
+      if (data.uhikuhind !== data.uhikuhind) { v.hind.focus(); return Promise.reject(new Error('Hind peab olema arv, nt 12,50 (või jäta tühjaks).')); }
       // Skannimisel (kood olemas, üks eksemplar) ei oodata serverit – toode läheb järjekorda
       var seadmesse = !navigator.onLine || (kohe && data.kood && Number(data.eksemplare) <= 1);
       var paring = !seadmesse ? API.kutsu('tooted.lisa', data).catch(function (err) {
@@ -266,6 +268,8 @@
       '<label class="ainult-varuosa">Miinimumkogus <span class="vaike">(alla selle tõstetakse esile)</span>' +
       '  <input name="miinimumkogus" inputmode="decimal" value="' + esc(eel.miinimumkogus || '') + '"></label>' +
       (admin ? '<label class="ainult-varuosa">Algsaldo <span class="vaike">(praegu laos olev kogus)</span><input name="algsaldo" inputmode="decimal"></label>' : '') +
+      '<label class="ainult-varuosa">Ühikuhind € km-ta <span class="vaike">(valikuline – väljastus läheb masina kuluks selle hinnaga)</span>' +
+      '<input name="hind" inputmode="decimal" placeholder="nt 12,50"></label>' +
       '<label class="ainult-eksemplarid">Eksemplaride arv <span class="vaike">(iga eksemplar saab oma T-koodi)</span>' +
       '  <input name="eksemplare" type="number" min="1" max="100" value="1"></label>';
     // Skannimisel (kood olemas): lühivorm – nimi, tüüp ja Salvesta kohe näha, ülejäänu „Rohkem” all
@@ -301,6 +305,8 @@
       '      <span class="silt">' + esc(LAO.tyypNimi(t.tyyp)) + '</span></div></div>' +
       '  <p class="suur-seis">' + (varuosa ? 'Saldo: ' : 'Olek: ') + LAO.seisHtml(t) +
       (t.alates ? ' <span class="vaike">alates ' + esc(LAO.aeg(t.alates)) + '</span>' : '') + '</p>' +
+      (varuosa ? '  <p class="vaike">Keskmine ühikuhind: <b>' + (t.hind === null || t.hind === undefined ? 'puudub' : esc(LAO.rahaTekst(t.hind)) + '/' + esc(t.yhik)) + '</b>' +
+        (t.hind !== null && t.hind !== undefined && t.saldo > 0 ? ' · laos kokku ' + esc(LAO.rahaTekst(Math.round(t.hind * t.saldo * 100) / 100)) : '') + '</p>' : '') +
       '</section>' +
 
       '<div class="kaksveergu">' +

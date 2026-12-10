@@ -1111,7 +1111,7 @@ function tSaldodParanda_() {
 /**
  * Uue toote lisamine (admin või laotöötaja kiirlisamisel).
  * data: { nimetus, tyyp, yhik, kategooria, riiul_id, miinimumkogus,
- *         kood, koodiTyyp, lisaSisekood, eksemplare, algsaldo, id }
+ *         kood, koodiTyyp, lisaSisekood, eksemplare, algsaldo, uhikuhind, id }
  *  - kood tühi → genereeritakse sisekood (V-00001 / T-00001)
  *  - kood olemas ja lisaSisekood → lisatakse ka sisekood
  *  - tööriista eksemplare > 1 → luuakse mitu toodet, igaühel oma T-kood
@@ -1475,6 +1475,10 @@ function lisaToode_(ctx, data, kasutaja) {
   var kirjeldus = kirjeldus_(data.kirjeldus);
   if (kirjeldus) tagaVeerg_('Tooted', 'kirjeldus');
 
+  // Valikuline ühikuhind € km-ta (varuosa); hiljem uueneb hinnaga SISSE-liikumistest
+  var hind = tyyp === TYYP.VARUOSA ? hind_(data.uhikuhind) : '';
+  if (hind !== '') tagaVeerg_('Tooted', 'ühikuhind');
+
   var loodud = [];
   for (var i = 1; i <= eksemplare; i++) {
     var id = (i === 1 && data.id && /^[A-Za-z0-9-]{8,40}$/.test(data.id) && !ctx.tooted[data.id])
@@ -1488,6 +1492,7 @@ function lisaToode_(ctx, data, kasutaja) {
       riiul_id: riiulId,
       komplekt_id: komplektId,
       kirjeldus: kirjeldus,
+      'ühikuhind': hind,
       miinimumkogus: miinimum,
       arhiveeritud: false,
       loodud: new Date()
