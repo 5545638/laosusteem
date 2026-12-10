@@ -342,7 +342,8 @@
             ? '<button class="nupp nupp-vaike nupp-oht" data-eemalda="' + esc(k.kood) + '">Eemalda</button>' : '') + '</td></tr>';
       }).join('') + '</tbody></table>' +
       '  <form id="koodiVorm" class="koodivorm">' +
-      '    <label>Lisa kood<input name="kood" placeholder="Skanni või sisesta" autocapitalize="characters"></label>' +
+      '    <button type="button" id="koodSkanni" class="nupp nupp-pohi nupp-suur" style="margin-bottom:12px">📷 Skanni uus kood</button>' +
+      '    <label>…või sisesta käsitsi<input name="kood" placeholder="Kood" autocapitalize="characters"></label>' +
       '    <label>Tüüp<select name="koodiTyyp"><option value="">Automaatne</option>' +
       LAO.KOODI_TYYBID.filter(function (x) { return x !== 'SISEKOOD'; }).map(function (x) { return '<option>' + x + '</option>'; }).join('') +
       '    </select></label>' +
@@ -413,6 +414,13 @@
       lisaKood(t.id, LAO.puhastaKood(kv.kood.value), kv.koodiTyyp.value);
     });
     $('#genereeri').addEventListener('click', function () { lisaKood(t.id, '', ''); });
+    // Skannitud kood lisatakse kohe (tüüp tuvastatakse ise, kui pole käsitsi valitud)
+    $('#koodSkanni').addEventListener('click', function () {
+      LAO.skanniUksKood('Skanni toote kood').then(function (kood) {
+        kood = LAO.puhastaKood(kood || '');
+        if (kood) lisaKood(t.id, kood, kv.koodiTyyp.value);
+      });
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-eemalda]'), function (b) {
       b.addEventListener('click', function () {
         if (!confirm('Eemaldada kood ' + b.dataset.eemalda + '?\nSelle koodiga silte enam ei tunta ära.')) return;
