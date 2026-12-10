@@ -25,7 +25,7 @@
 // ---------------------------------------------------------------------------
 
 var SEADED = {
-  VERSIOON: '1.8.0-kirjeldus',
+  VERSIOON: '1.9.0-hind',
   SEANSI_KEHTIVUS_PAEVI: 30,      // Mitu päeva telefon sisselogimist meeles peab
   // Aegunud/lukustatud seansi rida hoitakse veel nii mitu päeva alles, et lukustatud
   // kasutaja telefonist hiljem saabuvad liikumised saaks tema nimel KONFLIKTIDE alla panna.
@@ -77,7 +77,9 @@ var SKEEM = {
     // Tööriistakomplekt: osa (nt aku) juures on põhitööriista (nt akutrelli) id. Põhitööriistal tühi.
     ['komplekt_id', 's'],
     // Vaba tekst toote kohta (nt mõõdud, sobivus, kust tellida). Näha skännimisel; muuta saab ka laotöötaja.
-    ['kirjeldus', 's']
+    ['kirjeldus', 's'],
+    // Keskmine ühikuhind € (km-ta). Uueneb SISSE-liikumisel, kui sisestati hind (kaalutud keskmine).
+    ['ühikuhind', 'n']
   ],
   Koodid: [
     ['kood', 's'], ['toote_id', 's'], ['koodi_tüüp', 's']
@@ -89,7 +91,10 @@ var SKEEM = {
     ['id', 's'], ['toote_id', 's'], ['tüüp', 's'], ['kogus', 'n'], ['kellele_kuhu', 's'],
     ['märkus', 's'], ['kasutaja_id', 's'], ['skännimise_aeg', 'd'],
     ['serverisse_jõudmise_aeg', 'd'], ['konflikt', 'b'], ['konflikti_põhjus', 's'],
-    ['lahendatud', 'b']
+    ['lahendatud', 'b'],
+    // Hind € (km-ta): SISSE – sisestatud ostuhind; VÄLJA – toote keskmine hind väljastamise hetkel.
+    // summa = kogus × ühikuhind. Tühi, kui hinda pole teada.
+    ['ühikuhind', 'n'], ['summa', 'n']
   ],
   Kasutajad: [
     ['id', 's'], ['kasutajanimi', 's'], ['nimi', 's'], ['pin_räsi', 's'], ['roll', 's'],
@@ -211,6 +216,8 @@ var TEGEVUSED = {
 
   // Etapp 8: Masinakulude sidumine (masinate nimekiri; väljastused loetakse liikumised.nimekiri kaudu)
   'masinad.salvesta':     { fn: tMasinadSalvesta_, roll: ROLL.ADMIN, kirjutab: true },
+  // Masinate kulud: VÄLJA-liikumised (hind × kogus) masinate kaupa perioodi jooksul
+  'kulud.masinad':        { fn: tKuludMasinad_, roll: ROLL.ADMIN },
 
   // Saldode kontroll: Saldode leht vs liikumistest arvutatud seis
   'saldod.kontrolli':     { fn: tSaldodKontrolli_, roll: ROLL.ADMIN },
@@ -864,6 +871,7 @@ function tAndmed_(data, kasutaja) {
       riiul_id: t.riiul_id,
       komplekt_id: t.komplekt_id || '',
       kirjeldus: t.kirjeldus || '',
+      hind: hindVoiNull_(t['ühikuhind']),
       miinimumkogus: t.miinimumkogus === '' ? null : t.miinimumkogus,
       arhiveeritud: t.arhiveeritud,
       loodud: isoAeg_(t.loodud),
@@ -1165,6 +1173,10 @@ function tTootedMuuda_(data) {
     muutus.kirjeldus = kirjeldus_(data.kirjeldus);
     tagaVeerg_('Tooted', 'kirjeldus');
   }
+  if (data.uhikuhind !== undefined) {
+    muutus['ühikuhind'] = hind_(data.uhikuhind); // käsitsi parandus (nt vale hind sisestati)
+    tagaVeerg_('Tooted', 'ühikuhind');
+  }
   uuendaRida_('Tooted', rida.rida, muutus);
   return true;
 }
@@ -1215,7 +1227,8 @@ function tagaVeerg_(nimi, veerg) {
   if (veerg in paiseKaart_(sh)) return;
   var nr = sh.getLastColumn() + 1;
   sh.getRange(1, nr).setValue(veerg).setFontWeight('bold').setBackground('#e8eef7');
-  sh.getRange(2, nr, Math.max(1, sh.getMaxRows() - 1), 1).setNumberFormat('@');
+  var numbriline = veeruTyybid_(nimi)[veerg] === 'n';
+  sh.getRange(2, nr, Math.max(1, sh.getMaxRows() - 1), 1).setNumberFormat(numbriline ? '0.00##' : '@');
 }
 
 /** Arhiveerib toote (või taastab arhiivist). Kustutamist pole – ajalugu jääb alles. */
@@ -1721,6 +1734,7 @@ function looLiikumisteKontekst_(kasutaja) {
     riiulid: {},
     uued: [],
     riiuliMuutused: {},   // toote_id → uus riiul_id
+    hinnaMuutused: {},    // toote_id → uus keskmine ühikuhind
     puudutatud: {}        // toote_id → true
   };
   ctx.koik.forEach(function (l) { ctx.ids[l.id] = l; });
@@ -1745,6 +1759,7 @@ function looKiireKontekst_(kasutaja) {
     riiulid: {},
     uued: [],
     riiuliMuutused: {},
+    hinnaMuutused: {},
     puudutatud: {},
     seis: saldod.seis,
     saldoRead: saldod.read
@@ -1762,9 +1777,19 @@ function looKiireKontekst_(kasutaja) {
 
 /** Kirjutab kontekstis kogutud uued liikumised, riiulimuutused ja puudutatud toodete saldod tabelisse. */
 function salvestaLiikumisteKontekst_(ctx) {
+  // Hinnaga liikumine vanas tabelis → veerud ühikuhind ja summa lisatakse ise
+  if (ctx.uued.some(function (l) { return l['ühikuhind'] !== '' && l['ühikuhind'] !== undefined; })) {
+    tagaVeerg_('Liikumised', 'ühikuhind');
+    tagaVeerg_('Liikumised', 'summa');
+  }
   lisaRead_('Liikumised', ctx.uued); // kõik uued liikumised ühe setValues-päringuga
   Object.keys(ctx.riiuliMuutused).forEach(function (tid) {
     uuendaRida_('Tooted', ctx.tooted[tid].rida, { riiul_id: ctx.riiuliMuutused[tid] });
+  });
+  var hinnad = Object.keys(ctx.hinnaMuutused || {});
+  if (hinnad.length) tagaVeerg_('Tooted', 'ühikuhind');
+  hinnad.forEach(function (tid) {
+    uuendaRida_('Tooted', ctx.tooted[tid].rida, { 'ühikuhind': ctx.hinnaMuutused[tid] });
   });
   kirjutaSaldod_(ctx.seis, Object.keys(ctx.puudutatud), ctx.saldoRead);
   ctx.uued = [];
@@ -1781,7 +1806,8 @@ function seisudVastuseks_(ctx) {
       olek: t['tüüp'] === TYYP.TOORIIST ? s.olek : null,
       kellele: s.kellele || '',
       alates: s.alates ? isoAeg_(s.alates) : '',
-      riiul_id: ctx.riiuliMuutused[tid] !== undefined ? ctx.riiuliMuutused[tid] : t.riiul_id
+      riiul_id: ctx.riiuliMuutused[tid] !== undefined ? ctx.riiuliMuutused[tid] : t.riiul_id,
+      hind: hindVoiNull_(ctx.hinnaMuutused && ctx.hinnaMuutused[tid] !== undefined ? ctx.hinnaMuutused[tid] : t['ühikuhind'])
     };
   });
 }
@@ -1813,7 +1839,8 @@ function tootleLiikumine_(ctx, l) {
     'märkus': String(l.markus || '').trim().slice(0, 500),
     kasutaja_id: ctx.kasutaja.id,
     'skännimise_aeg': aeg, 'serverisse_jõudmise_aeg': nuud,
-    konflikt: false, 'konflikti_põhjus': '', lahendatud: false
+    konflikt: false, 'konflikti_põhjus': '', lahendatud: false,
+    'ühikuhind': '', summa: ''
   };
   var konfliktid = [];
   // Lukustatud kasutaja liikumine: salvestatakse, kuid läheb arvesse alles admini kinnitusel
@@ -1841,11 +1868,20 @@ function tootleLiikumine_(ctx, l) {
     switch (tyyp) {
       case 'SISSE':
         kirje.kogus = positiivneKogus_(l.kogus);
+        var ostuhind = hind_(l.uhikuhind);
+        if (ostuhind !== '') {
+          kirje['ühikuhind'] = ostuhind;
+          kirje.summa = ymardaRaha_(kirje.kogus * ostuhind);
+          // Lukustatud kasutaja liikumine ei lähe arvesse → keskmist hinda ei muuda
+          if (!ctx.kasutaja.lukustatud) ctx.hinnaMuutused[toode.id] = uusKeskmine_(tooteHind_(ctx, toode), s.saldo, kirje.kogus, ostuhind);
+        }
         s.saldo += kirje.kogus;
         break;
       case 'VÄLJA':
         kirje.kogus = positiivneKogus_(l.kogus);
-        kirje.kellele_kuhu = String(l.kellele_kuhu || '').trim().slice(0, 200); // masin (Masinakulude jaoks)
+        kirje.kellele_kuhu = String(l.kellele_kuhu || '').trim().slice(0, 200); // masin (masina kulu)
+        var kulu = tooteHind_(ctx, toode);
+        if (kulu !== '') { kirje['ühikuhind'] = kulu; kirje.summa = ymardaRaha_(kirje.kogus * kulu); }
         if (s.saldo - kirje.kogus < 0) konfliktid.push('Saldo läheks negatiivseks (' + ymarda_(s.saldo - kirje.kogus) + ')');
         s.saldo -= kirje.kogus;
         break;
@@ -2073,6 +2109,7 @@ function tKonfliktidLahenda_(data, admin) {
         kogus: data.kogus !== undefined && data.kogus !== '' ? data.kogus : l.kogus,
         kellele_kuhu: data.kellele_kuhu !== undefined && data.kellele_kuhu !== '' ? data.kellele_kuhu : l.kellele_kuhu,
         markus: data.markus !== undefined ? data.markus : l['märkus'],
+        uhikuhind: l['tüüp'] === 'SISSE' ? l['ühikuhind'] : '',
         skannimise_aeg: l['skännimise_aeg']
       });
       // Parandatud liikumine jääb algse tegija nimele; admin otsustas, seega konflikt on lahendatud
@@ -2187,6 +2224,7 @@ function tLiikumisedNimekiri_(data) {
       id: l.id, aeg: isoAeg_(l['skännimise_aeg']), serveriAeg: isoAeg_(l['serverisse_jõudmise_aeg']),
       tyyp: l['tüüp'], toote_id: l.toote_id, nimetus: t.nimetus || '', yhik: t['ühik'] || '',
       kogus: l.kogus, kellele_kuhu: kuhu, markus: l['märkus'],
+      uhikuhind: hindVoiNull_(l['ühikuhind']), summa: hindVoiNull_(l.summa),
       kasutaja: kasutajad[l.kasutaja_id] ? kasutajad[l.kasutaja_id].nimi : '',
       konflikt: l.konflikt, pohjus: l['konflikti_põhjus'], lahendatud: l.lahendatud,
       tyhistatud: !!tyhistatud[l.id], arvesse: lahebArvesse_(l)
@@ -2259,6 +2297,76 @@ function positiivneKogus_(v) {
 
 function ymarda_(n) {
   return Math.round(n * 1000) / 1000;
+}
+
+// ---------------------------------------------------------------------------
+// HINNAD (ühikuhind € km-ta; valikuline)
+// ---------------------------------------------------------------------------
+
+/** Sisestatud hind: tühi → '' (hinda pole), muidu arv ≥ 0 (4 komakohta). */
+function hind_(v) {
+  if (v === undefined || v === null || String(v).trim() === '') return '';
+  var n = Number(String(v).trim().replace(/\s|€/g, '').replace(',', '.'));
+  if (!isFinite(n) || n < 0) throw new ApiViga_('Hind peab olema arv (0 või suurem).', 'VALE_SISEND');
+  return Math.round(n * 10000) / 10000;
+}
+
+function hindVoiNull_(v) {
+  return v === '' || v === null || v === undefined || !isFinite(Number(v)) ? null : Number(v);
+}
+
+function ymardaRaha_(n) {
+  return Math.round(n * 100) / 100;
+}
+
+/** Toote praegune keskmine hind (ka sama päringu varasemate SISSE-de järel) või ''. */
+function tooteHind_(ctx, toode) {
+  if (ctx.hinnaMuutused && ctx.hinnaMuutused[toode.id] !== undefined) return ctx.hinnaMuutused[toode.id];
+  var h = hindVoiNull_(toode['ühikuhind']);
+  return h === null ? '' : h;
+}
+
+/**
+ * Kaalutud keskmine: laos olevad (saldo × vana hind) + uus kogus × uus hind.
+ * Kui vana hinda pole või saldo ≤ 0, saab uueks keskmiseks uus hind.
+ */
+function uusKeskmine_(vana, saldo, kogus, hind) {
+  if (vana === '' || !(saldo > 0)) return hind;
+  return Math.round((saldo * vana + kogus * hind) / (saldo + kogus) * 10000) / 10000;
+}
+
+/**
+ * Masinate kulud perioodil: arvesse läinud, tühistamata VÄLJA-liikumised masinate kaupa.
+ * data: { alates, kuni (AAAA-KK-PP, kaasa arvatud) }
+ * Tagastab { masinad: [{ masin, summa, ridu, hinnata }], read: [...], summa, hinnata }.
+ * Masin = VÄLJA-liikumise kellele_kuhu; tühi = „üldkulu” (masinat ei valitud).
+ */
+function tKuludMasinad_(data) {
+  var liikumised = loeLeht_('Liikumised');
+  var tooted = {};
+  loeLeht_('Tooted').forEach(function (t) { tooted[t.id] = t; });
+  var tyhistatud = tyhistatudIdd_(liikumised);
+  var alates = data.alates ? paevaAlgus_(data.alates) : null;
+  var kuni = data.kuni ? new Date(paevaAlgus_(data.kuni).getTime() + 86400000) : null;
+  var grupid = {}, read = [], kokku = 0, hinnata = 0;
+  liikumised.forEach(function (l) {
+    if (l['tüüp'] !== 'VÄLJA' || tyhistatud[l.id] || !lahebArvesse_(l)) return;
+    var aeg = l['skännimise_aeg'];
+    if (alates && !(aeg >= alates)) return;
+    if (kuni && !(aeg < kuni)) return;
+    var masin = String(l.kellele_kuhu || '').trim();
+    var g = grupid[masin] = grupid[masin] || { masin: masin, summa: 0, ridu: 0, hinnata: 0 };
+    var summa = hindVoiNull_(l.summa);
+    g.ridu++;
+    if (summa === null) { g.hinnata++; hinnata++; } else { g.summa += summa; kokku += summa; }
+    var t = tooted[l.toote_id] || {};
+    read.push({ id: l.id, aeg: isoAeg_(aeg), masin: masin, toote_id: l.toote_id, nimetus: t.nimetus || '', yhik: t['ühik'] || '',
+      kogus: l.kogus, uhikuhind: hindVoiNull_(l['ühikuhind']), summa: summa, markus: l['märkus'] });
+  });
+  read.sort(function (a, b) { return a.aeg < b.aeg ? 1 : a.aeg > b.aeg ? -1 : 0; });
+  var masinad = Object.keys(grupid).map(function (k) { var g = grupid[k]; g.summa = ymardaRaha_(g.summa); return g; })
+    .sort(function (a, b) { return (b.summa - a.summa) || a.masin.localeCompare(b.masin); });
+  return { masinad: masinad, read: read, summa: ymardaRaha_(kokku), hinnata: hinnata };
 }
 
 // ---------------------------------------------------------------------------

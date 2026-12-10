@@ -319,6 +319,8 @@
       }).join('') + '</datalist>' +
       '    <label>Riiul<select name="riiul_id">' + LAO.riiuliValikud(t.riiul_id) + '</select></label>' +
       (varuosa ? '<label>Miinimumkogus<input name="miinimumkogus" inputmode="decimal" value="' + esc(LAO.arvTekst(t.miinimumkogus)) + '"></label>' : '') +
+      (varuosa ? '<label>Keskmine ühikuhind € km-ta <span class="vaike">(uueneb hinnaga SISSE järel; väljastus läheb masina kuluks selle hinnaga)</span>' +
+        '<input name="hind" inputmode="decimal" placeholder="hind puudub" value="' + esc(t.hind === null || t.hind === undefined ? '' : LAO.arvTekst(t.hind)) + '"></label>' : '') +
       '    <label>Kirjeldus<textarea name="kirjeldus" rows="3">' + esc(t.kirjeldus || '') + '</textarea></label>' +
       '    <div class="nupurida"><button type="submit" class="nupp nupp-pohi">Salvesta</button></div>' +
       '    <p class="vormi-viga" id="tooteViga"></p>' +
@@ -382,6 +384,12 @@
       var andmed = { id: t.id, nimetus: vorm.nimetus.value, kategooria: vorm.kategooria.value, riiul_id: vorm.riiul_id.value,
         kirjeldus: vorm.kirjeldus.value };
       if (varuosa) { andmed.yhik = vorm.yhik.value; andmed.miinimumkogus = vorm.miinimumkogus.value; }
+      if (varuosa) {
+        var hind = LAO.loeHind(vorm.hind.value);
+        if (hind !== hind) { LAO.hoivatud(vorm, false); $('#tooteViga').textContent = 'Hind peab olema arv, nt 12,50 (või jäta tühjaks).'; return; }
+        var vana = t.hind === null || t.hind === undefined ? '' : t.hind;
+        if (hind !== vana) andmed.uhikuhind = hind; // ainult muutmisel (vanas tabelis veergu asjata ei looda)
+      }
       API.kutsu('tooted.muuda', andmed).then(function () {
         teade('Salvestatud.');
         return varskenda(t.id);

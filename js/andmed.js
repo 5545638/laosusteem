@@ -386,6 +386,7 @@
       var t = toode(s.id);
       if (t) {
         t._server = { saldo: s.saldo, olek: s.olek, kellele: s.kellele, alates: s.alates, riiul_id: s.riiul_id };
+        if (s.hind !== undefined) t.hind = s.hind; // keskmine ühikuhind (uueneb hinnaga SISSE järel)
         t._serverAeg = Date.now();
       }
     });
@@ -411,6 +412,18 @@
   LAO.allMiinimumi = allMiinimumi;
   LAO.seisHtml = seisHtml;
   LAO.arvTekst = arvTekst;
+  /** Rahasumma tekstina: 12,5 → „12,50 €” (null/tühi → ''). */
+  LAO.rahaTekst = function (n) {
+    if (n === null || n === undefined || n === '' || !isFinite(Number(n))) return '';
+    return Number(n).toLocaleString('et-EE', { minimumFractionDigits: 2, maximumFractionDigits: 4 }).replace(/\u00a0/g, ' ') + ' €';
+  };
+  /** Kasutaja sisestatud hind: '' → '' (hinda pole), muidu arv ≥ 0; vigane → NaN. */
+  LAO.loeHind = function (tekst) {
+    var s = String(tekst === undefined || tekst === null ? '' : tekst).replace(/\s|€/g, '').replace(',', '.');
+    if (s === '') return '';
+    var n = Number(s);
+    return isFinite(n) && n >= 0 ? n : NaN;
+  };
   LAO.unikaalsed = unikaalsed;
   LAO.riiuliValikud = riiuliValikud;
   LAO.YHIKUD = ['tk', 'm', 'l', 'kg', 'pakk'];
