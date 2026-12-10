@@ -230,6 +230,7 @@
     { pealkiri: 'LADU', kirjeldus: 'Saldod ja otsing', href: '#/ladu', grupp: 'ylevaade' },
     { pealkiri: 'VÄLJAS', kirjeldus: 'Tööriistad väljas', href: '#/valjas', grupp: 'ylevaade' },
     { pealkiri: 'Ajalugu', href: '#/ajalugu', grupp: 'muu' },
+    { pealkiri: 'Masinate kulud', href: '#/kulud', grupp: 'muu', admin: true },
     { pealkiri: 'Tooted', href: '#/tooted', grupp: 'muu', admin: true },
     { pealkiri: 'Riiulid', href: '#/riiulid', grupp: 'muu', admin: true },
     { pealkiri: 'Sildid', href: '#/sildid', grupp: 'muu', admin: true },
@@ -403,7 +404,7 @@
   // VAADE: SEADED
   // -------------------------------------------------------------------------
 
-  var RAKENDUSE_VERSIOON = 'v36'; // sama number mis ?v= failis index.html
+  var RAKENDUSE_VERSIOON = 'v37'; // sama number mis ?v= failis index.html
 
   function vaadeSeaded() {
     var configUrl = (window.LAO_CONFIG && window.LAO_CONFIG.API_URL) || '';

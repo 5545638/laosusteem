@@ -3,6 +3,7 @@
  *   LADU           – kõik tooted saldo/olekuga, otsing ja filtrid, miinimumist allpool esile tõstetud
  *   VÄLJAS OLEVAD  – välja antud (ja remondis/kadunud) tööriistad: kellel, mis kuupäevast, mitu päeva
  *   AJALUGU        – kõik liikumised filtritega (kuupäev, toode, tüüp, kasutaja)
+ *   MASINATE KULUD – VÄLJA-liikumised (kogus × ühikuhind) masinate kaupa perioodi jooksul (admin)
  * Igast vaatest saab CSV-faili Exceli jaoks (semikoolon eraldajaks, UTF-8 BOM).
  */
 (function () {
@@ -260,9 +261,10 @@
       var b = $('#ajCsv');
       b.disabled = true;
       API.kutsu('liikumised.nimekiri', Object.assign({ max: 5000 }, ajaluguFilter)).then(function (d) {
-        ekspordi('ajalugu', [['Aeg', 'Tüüp', 'Toode', 'Kogus', 'Ühik', 'Kellele / kuhu', 'Märkus', 'Kasutaja', 'Tühistatud', 'Konflikt', 'Konflikti põhjus', 'Serverisse jõudis']]
+        ekspordi('ajalugu', [['Aeg', 'Tüüp', 'Toode', 'Kogus', 'Ühik', 'Ühikuhind €', 'Summa €', 'Kellele / kuhu', 'Märkus', 'Kasutaja', 'Tühistatud', 'Konflikt', 'Konflikti põhjus', 'Serverisse jõudis']]
           .concat(d.read.map(function (r) {
-            return [aegCsv(r.aeg), TYYP_NIMI[r.tyyp] || r.tyyp, r.nimetus, r.kogus === '' ? '' : Number(r.kogus), r.yhik, r.kellele_kuhu, r.markus,
+            return [aegCsv(r.aeg), TYYP_NIMI[r.tyyp] || r.tyyp, r.nimetus, r.kogus === '' ? '' : Number(r.kogus), r.yhik,
+              r.uhikuhind === null || r.uhikuhind === undefined ? '' : r.uhikuhind, r.summa === null || r.summa === undefined ? '' : r.summa, r.kellele_kuhu, r.markus,
               r.kasutaja, r.tyhistatud ? 'jah' : '', r.konflikt ? (r.lahendatud ? 'lahendatud' : 'jah') : '', r.pohjus, aegCsv(r.serveriAeg)];
           })));
         if (d.kokku > d.read.length) teade('Eksporditi ' + d.read.length + ' uusimat ' + d.kokku + '-st. Kitsenda kuupäevi.', 'viga');
@@ -293,6 +295,7 @@
           if (r.konflikt) silt += ' <span class="silt ' + (r.lahendatud ? '' : 'silt-hoiatus') + '" title="' + esc(r.pohjus) + '">' + (r.lahendatud ? 'konflikt lahendatud' : 'konflikt') + '</span>';
           if (!r.arvesse) silt += ' <span class="silt silt-viga">ei lähe arvesse</span>';
           var kogus = ['SISSE', 'VÄLJA', 'KORRIGEERIMINE'].indexOf(r.tyyp) >= 0 ? LAO.arvTekst(r.kogus) + ' ' + r.yhik : '';
+          if (kogus && r.summa !== null && r.summa !== undefined) kogus += ' · ' + LAO.rahaTekst(r.summa);
           return '<tr class="' + klass + '">' +
             '<td data-silt="Aeg">' + esc(LAO.aeg(r.aeg)) + '</td>' +
             '<td data-silt="Tüüp"><b>' + esc(TYYP_NIMI[r.tyyp] || r.tyyp) + '</b>' + silt + '</td>' +
@@ -307,7 +310,111 @@
     });
   }
 
+  // -------------------------------------------------------------------------
+  // MASINATE KULUD (admin)
+  // -------------------------------------------------------------------------
+
+  function kpv(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  /** Kiirvalikud: see kuu, eelmine kuu, see aasta, kõik. */
+  function periood(nimi) {
+    var n = new Date();
+    if (nimi === 'kuu') return { alates: kpv(new Date(n.getFullYear(), n.getMonth(), 1)), kuni: kpv(n) };
+    if (nimi === 'eelmine') return { alates: kpv(new Date(n.getFullYear(), n.getMonth() - 1, 1)), kuni: kpv(new Date(n.getFullYear(), n.getMonth(), 0)) };
+    if (nimi === 'aasta') return { alates: kpv(new Date(n.getFullYear(), 0, 1)), kuni: kpv(n) };
+    return { alates: '', kuni: '' };
+  }
+
+  var kuluFilter = periood('kuu');
+  var kuluAvatud = null; // masin, mille read on lahti
+  var kuluAndmed = null;
+
+  function masinaNimi(m) { return m || 'Masinata (üldkulu)'; }
+
+  function vaadeKulud() {
+    sisu.innerHTML =
+      '<section class="kaart">' +
+      '  <div class="pealkirjarida"><h1>Masinate kulud</h1><button id="kuluCsv" class="nupp" type="button">⬇ CSV (Excel)</button></div>' +
+      '  <p class="vaike">Laost VÄLJA antud varuosad masinate kaupa: kogus × toote keskmine ühikuhind väljastamise hetkel (€ km-ta). ' +
+      'Hind tuleb SISSE skannimisel sisestatud hinnast.</p>' +
+      '  <form id="kuluVorm" class="tooriba">' +
+      '    <label class="vaike">Alates<input type="date" name="alates" value="' + esc(kuluFilter.alates) + '"></label>' +
+      '    <label class="vaike">Kuni<input type="date" name="kuni" value="' + esc(kuluFilter.kuni) + '"></label>' +
+      '    <div class="nupurida nupurida-vasak">' +
+      '      <button type="button" class="nupp nupp-vaike" data-periood="kuu">See kuu</button>' +
+      '      <button type="button" class="nupp nupp-vaike" data-periood="eelmine">Eelmine kuu</button>' +
+      '      <button type="button" class="nupp nupp-vaike" data-periood="aasta">See aasta</button>' +
+      '      <button type="button" class="nupp nupp-vaike" data-periood="koik">Kõik</button></div>' +
+      '  </form>' +
+      '  <p id="kuluKokku" class="suur-seis"></p>' +
+      '  <div id="kuluTabel"><p>Laadin…</p></div>' +
+      '</section>';
+    var vorm = $('#kuluVorm');
+    vorm.addEventListener('change', function () { kuluFilter = { alates: vorm.alates.value, kuni: vorm.kuni.value }; laeKulud(); });
+    vorm.addEventListener('submit', function (e) { e.preventDefault(); });
+    Array.prototype.forEach.call(vorm.querySelectorAll('[data-periood]'), function (b) {
+      b.addEventListener('click', function () {
+        kuluFilter = periood(b.dataset.periood);
+        vorm.alates.value = kuluFilter.alates;
+        vorm.kuni.value = kuluFilter.kuni;
+        laeKulud();
+      });
+    });
+    $('#kuluCsv').addEventListener('click', function () {
+      if (!kuluAndmed) return;
+      ekspordi('masinate-kulud', [['Aeg', 'Masin', 'Toode', 'Kogus', 'Ühik', 'Ühikuhind €', 'Summa €', 'Märkus']]
+        .concat(kuluAndmed.read.map(function (r) {
+          return [aegCsv(r.aeg), masinaNimi(r.masin), r.nimetus, r.kogus === '' ? '' : Number(r.kogus), r.yhik,
+            r.uhikuhind === null ? '' : r.uhikuhind, r.summa === null ? '' : r.summa, r.markus];
+        })));
+    });
+    laeKulud();
+  }
+
+  function laeKulud() {
+    $('#kuluTabel').innerHTML = '<p>Laadin…</p>';
+    API.kutsu('kulud.masinad', kuluFilter).then(function (d) {
+      if (!$('#kuluTabel')) return;
+      kuluAndmed = d;
+      joonistaKulud();
+    }).catch(function (err) {
+      if ($('#kuluTabel')) $('#kuluTabel').innerHTML = '<p class="vormi-viga">' + esc(err.message) + '</p>';
+    });
+  }
+
+  function joonistaKulud() {
+    var d = kuluAndmed;
+    $('#kuluKokku').innerHTML = 'Kokku: <b>' + esc(LAO.rahaTekst(d.summa) || '0,00 €') + '</b>' +
+      (d.hinnata ? ' <span class="vaike tekst-hoiatus">· ' + d.hinnata + ' väljastust ilma hinnata (pole summas)</span>' : '');
+    if (!d.masinad.length) { $('#kuluTabel').innerHTML = '<p class="vaike">Sel perioodil pole VÄLJA-liikumisi.</p>'; return; }
+    $('#kuluTabel').innerHTML = '<table class="tabel"><thead><tr><th>Masin</th><th>Väljastusi</th><th>Summa</th></tr></thead><tbody>' +
+      d.masinad.map(function (m) {
+        var lahti = kuluAvatud === m.masin;
+        var read = lahti ? d.read.filter(function (r) { return r.masin === m.masin; }) : [];
+        return '<tr class="rida-klikitav" data-masin="' + esc(m.masin) + '">' +
+          '<td data-silt="Masin"><b>' + (lahti ? '▾ ' : '▸ ') + esc(masinaNimi(m.masin)) + '</b></td>' +
+          '<td data-silt="Väljastusi">' + m.ridu + (m.hinnata ? ' <span class="silt silt-hoiatus" title="Neil väljastustel polnud tootel hinda">' + m.hinnata + ' hinnata</span>' : '') + '</td>' +
+          '<td data-silt="Summa"><b>' + esc(LAO.rahaTekst(m.summa) || '0,00 €') + '</b></td></tr>' +
+          (lahti ? '<tr class="kulu-read"><td colspan="3"><table class="tabel"><tbody>' + read.map(function (r) {
+            return '<tr><td data-silt="Aeg">' + esc(LAO.aeg(r.aeg)) + '</td>' +
+              '<td data-silt="Toode">' + esc(r.nimetus) + (r.markus ? '<div class="vaike">' + esc(r.markus) + '</div>' : '') + '</td>' +
+              '<td data-silt="Kogus">' + esc(LAO.arvTekst(r.kogus) + ' ' + r.yhik) + '</td>' +
+              '<td data-silt="Hind">' + (r.uhikuhind === null ? '<span class="vaike">hind puudub</span>' : esc(LAO.rahaTekst(r.uhikuhind))) + '</td>' +
+              '<td data-silt="Summa">' + esc(LAO.rahaTekst(r.summa)) + '</td></tr>';
+          }).join('') + '</tbody></table></td></tr>' : '');
+      }).join('') + '</tbody></table>';
+    Array.prototype.forEach.call(document.querySelectorAll('#kuluTabel tr[data-masin]'), function (tr) {
+      tr.addEventListener('click', function () {
+        kuluAvatud = kuluAvatud === tr.dataset.masin ? null : tr.dataset.masin;
+        joonistaKulud();
+      });
+    });
+  }
+
   LAO.ekspordiCsv = ekspordi;
+  LAO.vaated['kulud'] = { fn: vaadeKulud, admin: true };
   LAO.vaated['ladu'] = { fn: vaadeLadu };
   LAO.vaated['valjas'] = { fn: vaadeValjas };
   LAO.vaated['ajalugu'] = { fn: vaadeAjalugu };

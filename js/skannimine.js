@@ -29,7 +29,7 @@
 
   var reziim = null;     // 'skanni' | 'sisse' | 'valja' | 'tooriist' | 'paiguta' (skanni = rakendus pakub tegevuse ise)
   var skanner = null;
-  var sisseVoo = null;    // SISSE ühe voona: { t?, kood, aeg, samm: 'andmed'|'riiul'|'kinnita', nimetus, kirjeldus, markus, kogus, riiul }
+  var sisseVoo = null;    // SISSE ühe voona: { t?, kood, aeg, samm: 'andmed'|'riiul'|'kinnita', nimetus, kirjeldus, markus, kogus, hind, riiul }
   var riiuliOotel = null; // uus toode salvestatud, ootame riiuli silti: { toode, edasi }
   var paigutatav = null; // paigutamise 1. samm: valitud toode või { uus: true, kood, tyyp } (tundmatu kood)
 
@@ -90,11 +90,13 @@
     try { return localStorage.getItem('lao.kiir.' + reziim) === '1'; } catch (e) { return false; }
   }
 
-  /** VÄLJA kiirrežiimis: viimati valitud masin (kui see on veel nimekirjas). */
+  /** VÄLJA kiirrežiimis: viimati valitud masin (kui see on veel nimekirjas või nimekirja pole). */
   function kiirMasin() {
     var m = '';
     try { m = localStorage.getItem('lao.masin') || ''; } catch (e) { /* ignoreeri */ }
-    return (LAO.andmed.masinad || []).some(function (x) { return x.nimi === m; }) ? m : '';
+    var list = LAO.andmed.masinad || [];
+    if (!list.length) return m; // Masinakuludest nimekirja pole → viimati käsitsi sisestatud masin
+    return list.some(function (x) { return x.nimi === m; }) ? m : '';
   }
 
   // -------------------------------------------------------------------------
@@ -307,7 +309,8 @@
       '  <button type="button" class="kogus-nupp" data-muuda="-1" aria-label="Vähem">−</button>' +
       '  <input name="kogus" inputmode="decimal" value="' + esc(LAO.arvTekst(v.kogus)) + '" aria-label="Kogus">' +
       '  <button type="button" class="kogus-nupp" data-muuda="1" aria-label="Rohkem">+</button>' +
-      '</div><div class="kogus-yhik">' + esc(v.t ? v.t.yhik : 'tk') + '</div></div>' +
+      '</div><div class="kogus-yhik">' + esc(v.t ? v.t.yhik : 'tk') + '</div>' +
+      hinnaVali(v.hind, v.t) + '</div>' +
       '<details class="rohkem"' + (v.markus ? ' open' : '') + '><summary>+ Märkus selle sissetuleku kohta (tarnija, arve)</summary>' +
       '<textarea name="markus" rows="2">' + esc(v.markus) + '</textarea></details>' +
       '<div class="nupurida suured-nupud">' +
@@ -341,7 +344,10 @@
         var k = kogus();
         if (!isFinite(k) || k <= 0) { teade('Kogus peab olema suurem kui 0.', 'viga'); return; }
         v.kogus = k;
-      }
+        var h = LAO.loeHind(vorm.hind.value);
+        if (h !== h) { teade('Hind peab olema arv, nt 12,50 (või jäta tühjaks).', 'viga'); vorm.hind.focus(); return; }
+        v.hind = h;
+      } else v.hind = '';
       sisseRiiul();
     });
     if (uus && !LAO.onPuude()) vorm.nimetus.focus();
@@ -385,6 +391,9 @@
       '<div class="toote-nimi">' + esc(v.nimetus) + (v.t ? '' : ' <span class="uus-mark">UUS</span>') + '</div>' +
       rida('Kood', '<code>' + esc(v.kood) + '</code>') +
       (tooriist ? rida('Tüüp', 'Tööriist') : rida('Kogus', '+' + esc(LAO.arvTekst(v.kogus)) + ' ' + esc(v.t ? v.t.yhik : 'tk'))) +
+      (!tooriist && v.hind !== '' && v.hind !== undefined
+        ? rida('Hind', esc(LAO.rahaTekst(v.hind)) + '/' + esc(v.t ? v.t.yhik : 'tk') + ' · kokku ' + esc(LAO.rahaTekst(Math.round(v.hind * v.kogus * 100) / 100)))
+        : '') +
       rida('Riiul', esc(v.riiul.kood) + (v.t && v.t.riiul_id && v.t.riiul_id !== v.riiul.id ? ' <span class="vaike">(oli ' + esc((LAO.riiul(v.t.riiul_id) || {}).kood || '') + ')</span>' : '')) +
       (v.kirjeldus ? '<div class="toote-kirjeldus">' + esc(v.kirjeldus) + '</div>' : '') +
       (v.markus ? '<div class="vaike">Märkus: ' + esc(v.markus) + '</div>' : '') +
@@ -433,11 +442,13 @@
         return valmis();
       }
       var l = { id: LAO.uusId(), toote_id: t.id, tyyp: 'SISSE', kogus: v.kogus, kellele_kuhu: '', markus: v.markus, skannimise_aeg: aeg };
+      if (v.hind !== '' && v.hind !== undefined) l.uhikuhind = v.hind;
       return LAO.salvestaLiikumised([l]).then(function (tul) {
         if (!tul[0].ok) throw new Error(tul[0].viga || 'Salvestamine ebaõnnestus.');
         sisseVoo = null;
         var uus = LAO.toode(t.id) || t;
-        naitaTulemust('SISSE ' + LAO.arvTekst(v.kogus) + ' ' + (uus.yhik || 'tk') + ' – ' + v.nimetus + ' → riiul ' + v.riiul.kood +
+        naitaTulemust('SISSE ' + LAO.arvTekst(v.kogus) + ' ' + (uus.yhik || 'tk') + ' – ' + v.nimetus +
+          (l.uhikuhind !== undefined ? ' à ' + LAO.rahaTekst(l.uhikuhind) : '') + ' → riiul ' + v.riiul.kood +
           '. Saldo nüüd ' + LAO.arvTekst(uus.saldo) + ' ' + (uus.yhik || 'tk') + '.', tul[0], l, false, [], v.t ? null : t.id);
         valmis();
       });
@@ -565,11 +576,40 @@
   function masinaValik() {
     var viimane = '';
     try { viimane = localStorage.getItem('lao.masin') || ''; } catch (e) { /* ignoreeri */ }
+    if (!(LAO.andmed.masinad || []).length) {
+      // Masinakuludest nimekirja pole → vaba tekst, soovitusteks varem sisestatud masinad
+      return '  <label class="masin-valik">Masin <span class="vaike">(valikuline – kelle kuluks)</span>' +
+        '<input name="masin" list="masinadList" value="' + esc(viimane) + '" placeholder="nt Ekskavaator 1" autocomplete="off"></label>' +
+        '<datalist id="masinadList">' + omadMasinad().map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist>';
+    }
     return '  <label class="masin-valik">Masin<select name="masin">' +
       '<option value="">— masinat ei vali (üldkulu) —</option>' +
       LAO.andmed.masinad.map(function (m) {
         return '<option value="' + esc(m.nimi) + '"' + (m.nimi === viimane ? ' selected' : '') + '>' + esc(m.nimi) + '</option>';
       }).join('') + '</select></label>';
+  }
+
+  /** Varem käsitsi sisestatud masinad (kui Masinakuludest nimekirja pole). */
+  function omadMasinad() {
+    try { return JSON.parse(localStorage.getItem('lao.omadMasinad') || '[]'); } catch (e) { return []; }
+  }
+
+  function jataMasinMeelde(masin) {
+    try {
+      localStorage.setItem('lao.masin', masin);
+      if (!(LAO.andmed.masinad || []).length) {
+        var list = [masin].concat(omadMasinad().filter(function (m) { return m !== masin; })).slice(0, 30);
+        localStorage.setItem('lao.omadMasinad', JSON.stringify(list));
+      }
+    } catch (e) { /* ignoreeri */ }
+  }
+
+  /** SISSE: valikuline ühikuhind € (km-ta). Vihjeks toote praegune keskmine hind. */
+  function hinnaVali(hind, t) {
+    var praegu = t && t.hind !== null && t.hind !== undefined ? LAO.rahaTekst(t.hind) : '';
+    return '<label class="hind-vali">Ühikuhind € km-ta <span class="vaike">(valikuline' + (praegu ? ', praegu ' + esc(praegu) : '') + ')</span>' +
+      '<input name="hind" inputmode="decimal" autocomplete="off" value="' + esc(hind === '' || hind === undefined ? '' : LAO.arvTekst(hind)) + '"' +
+      ' placeholder="nt 12,50"></label>';
   }
 
   function koguseVorm(t, aeg) {
@@ -582,7 +622,6 @@
     }
     var molemad = reziim === 'skanni'; // SKANNI: nii SISSE kui VÄLJA nupp
     var valja = reziim === 'valja';
-    var masinad = (LAO.andmed.masinad || []).length;
     $('#toiming').innerHTML = tooteKaart(t) +
       '<form id="koguseVorm" autocomplete="off">' +
       '  <div class="kogus">' +
@@ -592,7 +631,8 @@
       '  </div>' +
       '  <div class="kogus-yhik">' + esc(t.yhik) + '</div>' +
       '  <p id="saldoHoiatus" class="kaart-teade viga" hidden></p>' +
-      ((valja || molemad) && masinad ? masinaValik() : '') +
+      ((valja || molemad) ? masinaValik() : '') +
+      (molemad ? '<details class="rohkem"><summary>+ Ühikuhind (SISSE puhul)</summary>' + hinnaVali('', t) + '</details>' : '') +
       '  <textarea name="markus" rows="2" placeholder="' + (molemad ? 'Märkus selle liikumise kohta – valikuline' : valja ? 'Märkus (kellele, mille jaoks) – valikuline' : 'Märkus (tarnija, arve nr, muu vajalik) – valikuline') + '"></textarea>' +
       (molemad
         ? '  <div class="nupurida kaks-suunda">' +
@@ -644,14 +684,19 @@
       var k = kogus();
       if (!isFinite(k) || k <= 0) { teade('Kogus peab olema suurem kui 0.', 'viga'); return; }
       var v = suund === 'VÄLJA';
-      var masin = v && vorm.masin ? vorm.masin.value : '';
-      if (masin) { try { localStorage.setItem('lao.masin', masin); } catch (e2) { /* ignoreeri */ } }
-      salvesta(vorm, {
+      var masin = v && vorm.masin ? vorm.masin.value.trim() : '';
+      var hind = !v && vorm.hind ? LAO.loeHind(vorm.hind.value) : '';
+      if (hind !== hind) { teade('Hind peab olema arv, nt 12,50 (või jäta tühjaks).', 'viga'); return; }
+      if (masin) jataMasinMeelde(masin);
+      var liik = {
         id: LAO.uusId(), toote_id: t.id, tyyp: v ? 'VÄLJA' : 'SISSE', kogus: k,
         kellele_kuhu: masin,
         markus: vorm.markus.value, skannimise_aeg: aeg.toISOString()
-      }, t, function (uus) {
+      };
+      if (hind !== '') liik.uhikuhind = hind;
+      salvesta(vorm, liik, t, function (uus) {
         return (v ? 'VÄLJA ' : 'SISSE ') + LAO.arvTekst(k) + ' ' + t.yhik + ' – ' + t.nimetus + (masin ? ' → ' + masin : '') +
+          (v && t.hind !== null && t.hind !== undefined ? ' (' + LAO.rahaTekst(Math.round(k * t.hind * 100) / 100) + ')' : '') +
           '. Saldo nüüd ' + LAO.arvTekst(uus.saldo) + ' ' + t.yhik + '.';
       });
     });

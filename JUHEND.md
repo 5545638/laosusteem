@@ -267,7 +267,16 @@ Masinakulude rakendus (arvutis) saadab laosüsteemi arvetelt lattu võetud kauba
 3. Vajuta **Sünkroniseeri laoga**. Masinad jõuavad laosüsteemi ja telefoni VÄLJA-vormi tekib valik **Masin**.
 4. Telefonis: **VÄLJA** → skanni toode → vali **Masin** → kinnita. Viimati valitud masin jääb telefoni meelde. Masinata väljastus läheb Masinakuludes üldkuluks.
 
-Hinnad on ainult Masinakuludes (keskmine ostuhind); laosüsteemis hindu ei näidata.
+Arvetelt tulnud kaupade hinnad on Masinakuludes (keskmine ostuhind). Laosüsteemis endas saab hinna sisestada SISSE skannimisel (vt jaotis 10).
+
+## 10. Hinnad ja masinate kulud
+
+1. **Uuenda Apps Scripti kood** (versioon 1.9.0-hind) nagu jaotises „Hiljem: koodi uuendamine“. „Seadista” uuesti käivitada pole vaja: veerud `ühikuhind` (Tooted) ning `ühikuhind` ja `summa` (Liikumised) tekivad esimese hinnaga sissetulekuga ise.
+2. **SISSE:** 1. sammus (Andmed) on koguse all väli **Ühikuhind € km-ta**. See on valikuline – tühjaks jättes hinda ei muudeta. Väli näitab toote praegust hinda. SKANNI vaates on sama väli „+ Ühikuhind (SISSE puhul)” all.
+3. Toote hind on **kaalutud keskmine**: laos olev kogus vana hinnaga + uus kogus uue hinnaga. Kui laos midagi polnud, saab uueks hinnaks sisestatud hind.
+4. **VÄLJA:** vali või kirjuta **Masin** (kui Masinakuludest nimekirja pole, saab nime kirjutada ise; varem kirjutatud nimed tulevad soovitusteks). Väljastusele salvestub toote keskmine hind sel hetkel ja summa = kogus × hind. Hilisem hinnamuutus vanu väljastusi ei muuda.
+5. **Masinate kulud** (avalehel all, ainult admin): kulud masinate kaupa valitud perioodil (See kuu / Eelmine kuu / See aasta / Kõik või oma kuupäevad). Rea peale vajutades näed väljastusi. „Masinata (üldkulu)” = masinat ei valitud. Väljastused, mille tootel polnud hinda, on märgitud „hinnata” ja summasse ei lähe. CSV-nupp annab Exceli faili.
+6. **Vale hind?** Admin saab toote keskmist hinda parandada tootekaardil (TOOTED → toode → Keskmine ühikuhind). Tööriistade väljaandmine (TÖÖRIIST) ei ole kulu.
 
 ---
 
