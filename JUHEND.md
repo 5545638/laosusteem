@@ -272,6 +272,7 @@ Arvetelt tulnud kaupade hinnad on Masinakuludes (keskmine ostuhind). Laosüsteem
 ## 10. Hinnad ja masinate kulud
 
 1. **Uuenda Apps Scripti kood** (versioon 1.9.0-hind) nagu jaotises „Hiljem: koodi uuendamine“. „Seadista” uuesti käivitada pole vaja: veerud `ühikuhind` (Tooted) ning `ühikuhind` ja `summa` (Liikumised) tekivad esimese hinnaga sissetulekuga ise.
+2. **Uus toode:** TOOTED → „+ Lisa toode” vormis on väli **Ühikuhind € km-ta** (algsaldo all). Tootekaardi ülaosas on näha keskmine hind ja laoseisu väärtus.
 2. **SISSE:** 1. sammus (Andmed) on koguse all väli **Ühikuhind € km-ta**. See on valikuline – tühjaks jättes hinda ei muudeta. Väli näitab toote praegust hinda. SKANNI vaates on sama väli „+ Ühikuhind (SISSE puhul)” all.
 3. Toote hind on **kaalutud keskmine**: laos olev kogus vana hinnaga + uus kogus uue hinnaga. Kui laos midagi polnud, saab uueks hinnaks sisestatud hind.
 4. **VÄLJA:** vali või kirjuta **Masin** (kui Masinakuludest nimekirja pole, saab nime kirjutada ise; varem kirjutatud nimed tulevad soovitusteks). Väljastusele salvestub toote keskmine hind sel hetkel ja summa = kogus × hind. Hilisem hinnamuutus vanu väljastusi ei muuda.
