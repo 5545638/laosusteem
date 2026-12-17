@@ -361,7 +361,8 @@
     $('#toiming').innerHTML = sammuRiba(2) +
       '<div class="kaart-teade info riiuli-samm"><div class="riiuli-samm-pealkiri">📍 Skanni riiuli silt</div>' +
       '<div class="vaike">' + esc(v.nimetus) + (v.tyyp === 'TÖÖRIIST' ? '' : ' · ' + LAO.arvTekst(v.kogus) + ' ' + (v.t ? v.t.yhik : 'tk')) + '</div>' +
-      (v.riiul ? '<button type="button" class="nupp nupp-suur" id="samaRiiul">✓ Jääb riiulile ' + esc(v.riiul.kood) + '</button>' : '') +
+      (v.riiul ? '<button type="button" class="nupp nupp-suur" id="samaRiiul">✓ Jääb riiulile ' + esc(v.riiul.kood) + '</button>'
+        : '<button type="button" class="nupp nupp-suur" id="ilmaRiiulita">Jäta vahele (ilma riiulita) ➜</button>') +
       '<details class="rohkem"><summary>Silt puudub? Vali nimekirjast</summary>' +
       '<select id="uusRiiul">' + LAO.riiuliValikud('').replace('– pole määratud –', '– vali riiul –') + '</select>' +
       '<button type="button" class="nupp" id="valiRiiul">Vali</button></details></div>' +
@@ -370,6 +371,7 @@
     $('#tagasi').addEventListener('click', function () { sisseAndmed(v); });
     $('#loobu').addEventListener('click', function () { sisseVoo = null; valmis(); });
     if ($('#samaRiiul')) $('#samaRiiul').addEventListener('click', function () { sisseKinnita(); });
+    if ($('#ilmaRiiulita')) $('#ilmaRiiulita').addEventListener('click', function () { v.riiul = null; sisseKinnita(); });
     $('#valiRiiul').addEventListener('click', function () {
       var r = LAO.riiul($('#uusRiiul').value);
       if (!r) { teade('Vali riiul.', 'viga'); return; }
@@ -394,7 +396,7 @@
       (!tooriist && v.hind !== '' && v.hind !== undefined
         ? rida('Hind', esc(LAO.rahaTekst(v.hind)) + '/' + esc(v.t ? v.t.yhik : 'tk') + ' · kokku ' + esc(LAO.rahaTekst(Math.round(v.hind * v.kogus * 100) / 100)))
         : '') +
-      rida('Riiul', esc(v.riiul.kood) + (v.t && v.t.riiul_id && v.t.riiul_id !== v.riiul.id ? ' <span class="vaike">(oli ' + esc((LAO.riiul(v.t.riiul_id) || {}).kood || '') + ')</span>' : '')) +
+      rida('Riiul', !v.riiul ? '<span class="vaike">– ilma riiulita –</span>' : esc(v.riiul.kood) + (v.t && v.t.riiul_id && v.t.riiul_id !== v.riiul.id ? ' <span class="vaike">(oli ' + esc((LAO.riiul(v.t.riiul_id) || {}).kood || '') + ')</span>' : '')) +
       (v.kirjeldus ? '<div class="toote-kirjeldus">' + esc(v.kirjeldus) + '</div>' : '') +
       (v.markus ? '<div class="vaike">Märkus: ' + esc(v.markus) + '</div>' : '') +
       '</div>' +
@@ -417,12 +419,12 @@
     if (!v.t) {
       // Uus toode koos riiuli ja kirjeldusega – seadmesse kohe, serverisse taustal (js/jarjekord.js)
       toode = LAO.jarjekord.lisaToode({
-        kood: v.kood, nimetus: v.nimetus, tyyp: v.tyyp, yhik: 'tk', kategooria: '', riiul_id: v.riiul.id,
+        kood: v.kood, nimetus: v.nimetus, tyyp: v.tyyp, yhik: 'tk', kategooria: '', riiul_id: v.riiul ? v.riiul.id : '',
         miinimumkogus: '', kirjeldus: v.kirjeldus
       }).then(function (loodud) { return LAO.toode(loodud[0].id) || { id: loodud[0].id, nimetus: v.nimetus, yhik: 'tk' }; });
     } else {
       var t = v.t, muud = [];
-      if (t.riiul_id !== v.riiul.id) {
+      if (v.riiul && t.riiul_id !== v.riiul.id) {
         muud.push({ id: LAO.uusId(), toote_id: t.id, tyyp: 'ÜMBERPAIGUTUS', kellele_kuhu: v.riiul.id, skannimise_aeg: aeg });
       }
       if (v.kirjeldus !== (t.kirjeldus || '')) {
@@ -438,7 +440,7 @@
     toode.then(function (t) {
       if (tooriist) {
         sisseVoo = null;
-        naitaTulemust((v.t ? '' : 'Uus tööriist ') + v.nimetus + ' → riiul ' + v.riiul.kood, { ok: true }, { id: null }, true, null, t.id);
+        naitaTulemust((v.t ? '' : 'Uus tööriist ') + v.nimetus + (v.riiul ? ' → riiul ' + v.riiul.kood : ''), { ok: true }, { id: null }, true, null, t.id);
         return valmis();
       }
       var l = { id: LAO.uusId(), toote_id: t.id, tyyp: 'SISSE', kogus: v.kogus, kellele_kuhu: '', markus: v.markus, skannimise_aeg: aeg };
@@ -448,7 +450,7 @@
         sisseVoo = null;
         var uus = LAO.toode(t.id) || t;
         naitaTulemust('SISSE ' + LAO.arvTekst(v.kogus) + ' ' + (uus.yhik || 'tk') + ' – ' + v.nimetus +
-          (l.uhikuhind !== undefined ? ' à ' + LAO.rahaTekst(l.uhikuhind) : '') + ' → riiul ' + v.riiul.kood +
+          (l.uhikuhind !== undefined ? ' à ' + LAO.rahaTekst(l.uhikuhind) : '') + (v.riiul ? ' → riiul ' + v.riiul.kood : '') +
           '. Saldo nüüd ' + LAO.arvTekst(uus.saldo) + ' ' + (uus.yhik || 'tk') + '.', tul[0], l, false, [], v.t ? null : t.id);
         valmis();
       });
