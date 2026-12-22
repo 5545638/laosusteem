@@ -185,6 +185,11 @@
     kood = LAO.puhastaKood(kood);
     skanniNr++;
     var t0 = performance.now();
+    // SISSE 1. samm, uus kood ja vormi pole veel puudutatud: uus skannimine asendab (vale) koodi
+    if (sisseVoo && sisseVoo.samm === 'andmed') {
+      if (kood === sisseVoo.kood) return;
+      sisseVoo = null;
+    }
     var leitud = LAO.leiaKoodiga(kood);
     ajad = { otsing: performance.now() - t0 };
     API.mootmine('otsing', ajad.otsing);
@@ -295,7 +300,8 @@
     $('#toiming').innerHTML = sammuRiba(1) +
       '<form id="sisseVorm" autocomplete="off" class="sisse-voog">' +
       (uus
-        ? '<div class="kaart-teade hoiatus"><b>Uus kood:</b> <code>' + esc(v.kood) + '</code></div>' +
+        ? '<div class="kaart-teade hoiatus uus-kood-rida"><span><b>Uus kood:</b> <code>' + esc(v.kood) + '</code></span>' +
+          '<button type="button" class="nupp nupp-vaike" id="skanniUuesti">↻ Skanni uuesti</button></div>' +
           '<label>Nimetus *<input name="nimetus" required value="' + esc(v.nimetus) + '" placeholder="nt Laager 6204"></label>' +
           '<div class="segment" id="sisseTyyp">' +
           '  <label><input type="radio" name="tyyp" value="VARUOSA"' + (tooriist ? '' : ' checked') + '><span>Varuosa</span></label>' +
@@ -331,6 +337,14 @@
       r.addEventListener('change', function () { vorm.querySelector('.ainult-kogus').hidden = r.value === 'TÖÖRIIST' && r.checked; });
     });
     $('#loobu').addEventListener('click', function () { sisseVoo = null; valmis(); });
+    if (uus) {
+      // Kuni midagi pole sisestatud, loeb kaamera edasi: vale kood asendub järgmise skannimisega
+      skanner.kuula(true);
+      var kirjutatud = function () { skanner.kuula(false); };
+      vorm.addEventListener('input', kirjutatud);
+      vorm.addEventListener('change', kirjutatud);
+      $('#skanniUuesti').addEventListener('click', function () { sisseVoo = null; valmis(); });
+    }
     vorm.addEventListener('submit', function (e) {
       e.preventDefault();
       if (uus) {

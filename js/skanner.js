@@ -109,8 +109,33 @@
     formats: ['QRCode', 'EAN13', 'EAN8', 'UPCA', 'UPCE', 'Code128', 'Code39'],
     tryHarder: true,
     tryInvert: false,
-    maxNumberOfSymbols: 1
+    minLineCount: 3,        // vöötkood peab lugema vähemalt 3 joonest (vähem juhuslikke valelugemisi)
+    maxNumberOfSymbols: 4   // mitu koodi pildil → valitakse sihikule kõige lähem (vt valiKeskmine)
   };
+  var VOOTKOODI_MIN_PIKKUS = 3; // lühem Code39/Code128 tulemus on peaaegu alati valelugemine (nt „MX”)
+  var KINNITUSE_AEG_MS = 1000;  // vöötkood peab tulema sama tekstiga 2 kaadris (QR-il on oma veaparandus)
+
+  /** Kas tulemus on usaldusväärne: QR kohe, vöötkood ainult piisava pikkusega. */
+  function sobivTulemus(t) {
+    if (!t || !t.isValid || !t.text) return false;
+    if (t.format === 'QRCode' || t.format === 'MicroQRCode') return true;
+    return String(t.text).trim().length >= VOOTKOODI_MIN_PIKKUS;
+  }
+
+  /** Mitme koodi korral valib selle, mille keskpunkt on pildi keskele (sihikule) kõige lähemal. */
+  function valiKeskmine(tulemused, w, h) {
+    var parim = null, parimKaugus = Infinity;
+    tulemused.forEach(function (t) {
+      var p = t.position, kaugus = 0;
+      if (p && p.topLeft && p.bottomRight) {
+        var x = (p.topLeft.x + p.topRight.x + p.bottomLeft.x + p.bottomRight.x) / 4;
+        var y = (p.topLeft.y + p.topRight.y + p.bottomLeft.y + p.bottomRight.y) / 4;
+        kaugus = Math.pow((x - w / 2) / w, 2) + Math.pow((y - h / 2) / h, 2);
+      }
+      if (kaugus < parimKaugus) { parim = t; parimKaugus = kaugus; }
+    });
+    return parim;
+  }
   var dekooder = null;
 
   /** Laeb dekoodri (üks kord); Promise lükatakse tagasi, kui brauser WebAssemblyt ei toeta. */
@@ -184,11 +209,13 @@
     var lugeja = null;     // Html5Qrcode
     var kaameraSees = false;
     var pausil = false;
+    var kuulabPausil = false; // pausil, aga uus kood on lubatud (nt SISSE 1. samm enne andmete sisestamist)
+    var ootel = { kood: null, aeg: 0 }; // vöötkoodi esimene lugemine, ootab kinnitust
     var viimane = { kood: null, aeg: 0 };
 
     function tuvastatud(toores, allikas) {
       var kood = LAO.puhastaKood(toores); // tehase QR: tühikud ja | → sidekriips
-      if (!kood || pausil) return;
+      if (!kood || (pausil && !kuulabPausil)) return;
       var nuud = Date.now();
       if (allikas === 'kaamera' && kood === viimane.kood && nuud - viimane.aeg < KORDUSE_VAHE_MS) return;
       viimane = { kood: kood, aeg: nuud };
@@ -305,7 +332,7 @@
       function samm() {
         if (tsykkel !== tsykliId) return;
         var vw = video.videoWidth, vh = video.videoHeight;
-        if (hoivatud || pausil || !vw || !vh || video.readyState < 2) return jargmine();
+        if (hoivatud || (pausil && !kuulabPausil) || !vw || !vh || video.readyState < 2) return jargmine();
         var ew = video.clientWidth || vw, eh = video.clientHeight || vh;
         var mootkava = Math.max(ew / vw, eh / vh);          // object-fit: cover
         var sw = Math.min(vw, ew / mootkava), sh = Math.min(vh, eh / mootkava);
@@ -321,8 +348,14 @@
         window.ZXingWASM.readBarcodes(pilt, LUGEMISE_SEADED).then(function (tulem) {
           hoivatud = false;
           if (tsykkel !== tsykliId) return;
-          var leitud = tulem && tulem.filter(function (t) { return t.isValid && t.text; })[0];
-          if (leitud) tuvastatud(leitud.text, 'kaamera');
+          var leitud = valiKeskmine((tulem || []).filter(sobivTulemus), cw, ch);
+          if (leitud) {
+            var qr = leitud.format === 'QRCode' || leitud.format === 'MicroQRCode', nuud = Date.now();
+            if (qr || (ootel.kood === leitud.text && nuud - ootel.aeg < KINNITUSE_AEG_MS)) {
+              ootel = { kood: null, aeg: 0 };
+              tuvastatud(leitud.text, 'kaamera');
+            } else ootel = { kood: leitud.text, aeg: nuud };
+          }
           jargmine();
         }, function () { hoivatud = false; jargmine(); });
       }
@@ -383,7 +416,9 @@
 
     return {
       // Pausil (vorm lahti): kaamerapilt tehakse väiksemaks, et vorm mahuks ekraanile
-      paus: function (jah) { pausil = !!jah; konteiner.querySelector('.skanner').classList.toggle('pausil', pausil); },
+      paus: function (jah) { pausil = !!jah; kuulabPausil = false; konteiner.querySelector('.skanner').classList.toggle('pausil', pausil); },
+      /** Pausil olles võta siiski uus kood vastu (kaamera jääb väikeseks). paus() lülitab selle välja. */
+      kuula: function (jah) { kuulabPausil = !!jah; },
       /** Fookus käsitsi väljale (arvutis pärast toimingut) */
       fookus: function () { if (!onPuude()) vorm.kood.focus(); },
       peata: function () {
