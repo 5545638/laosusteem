@@ -396,3 +396,5 @@ textarea { resize: vertical; line-height: 1.35; }
 .uus-mark { display: inline-block; vertical-align: middle; font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--hoiatus-taust); color: var(--hoiatus); }
 /* SISSE 1. samm: uus kood + „Skanni uuesti” */
 .uus-kood-rida { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+/* ← Tagasi riiulile / otsingusse: toode avati nimekirjast */
+.toote-kaart .tagasi-nimekirja { display: block; margin: 0 0 8px; }
