@@ -31,6 +31,7 @@
   var skanner = null;
   var sisseVoo = null;    // SISSE ühe voona: { t?, kood, aeg, samm: 'andmed'|'riiul'|'kinnita', nimetus, kirjeldus, markus, kogus, hind, riiul }
   var riiuliOotel = null; // uus toode salvestatud, ootame riiuli silti: { toode, edasi }
+  var tagasiNimekiri = null; // toode avati riiuli/otsingu nimekirjast: { silt, ava } – Katkesta/salvestus viib nimekirja tagasi
   var paigutatav = null; // paigutamise 1. samm: valitud toode või { uus: true, kood, tyyp } (tundmatu kood)
 
   // -------------------------------------------------------------------------
@@ -43,6 +44,7 @@
       paigutatav = null;
       riiuliOotel = null;
       sisseVoo = null;
+      tagasiNimekiri = null;
       var R = REZIIMID[r];
       sisu.innerHTML =
         '<section class="skanni-vaade ' + R.klass + '">' +
@@ -65,6 +67,8 @@
 
   /** Lähtestab toimingu ala ja jätkab skannimist. */
   function valmis(juhis) {
+    // Toode avati riiuli või otsingu nimekirjast → tagasi sama nimekirja juurde (uuenenud saldodega)
+    if (tagasiNimekiri) { skanner.paus(false); return tagasiNimekiri.ava(); }
     naitaJuhis(juhis);
     skanner.paus(false);
     skanner.fookus();
@@ -160,15 +164,15 @@
       // USB-skanner kirjutas koodi otsingusse – käitu nagu skann
       if (LAO.leiaKoodiga(LAO.puhastaKood(q))) return kuiKood(q, new Date(), q);
       joonista();
-      if (list.length === 1) kasitle({ toode: list[0] }, '', new Date());
+      if (list.length === 1) avaNimekirjast(list[0], 'otsingusse', function () { naitaOtsing(sisend.value); }, new Date());
     });
     $('#otsinguTulemus').addEventListener('click', function (e) {
       var b = e.target.closest('.valik');
       if (!b) return;
       var t = LAO.toode(b.dataset.id);
-      if (t) kasitle({ toode: t }, '', new Date());
+      if (t) avaNimekirjast(t, 'otsingusse', function () { naitaOtsing(sisend.value); }, new Date());
     });
-    $('#loobu').addEventListener('click', function () { valmis(); });
+    $('#loobu').addEventListener('click', function () { tagasiNimekiri = null; valmis(); });
     joonista();
     sisend.focus();
   }
@@ -184,6 +188,7 @@
   function kuiKood(kood, aeg, toores, allikas) {
     kood = LAO.puhastaKood(kood);
     skanniNr++;
+    tagasiNimekiri = null; // uus skannimine = uus algus
     var t0 = performance.now();
     // SISSE 1. samm, uus kood ja vormi pole veel puudutatud: uus skannimine asendab (vale) koodi
     if (sisseVoo && sisseVoo.samm === 'andmed') {
@@ -578,11 +583,28 @@
         return '<button class="valik" data-id="' + esc(t.id) + '"><span>' + esc(t.nimetus) + '</span>' + LAO.seisHtml(t) + '</button>';
       }).join('') + '</div>' : '<p class="vaike">Sellel riiulil pole ' + (reziim === 'skanni' ? 'tooteid' : tooriist ? 'tööriistu' : 'varuosi') + '.</p>') +
       '<div class="nupurida nupurida-vasak"><button class="nupp nupp-suur" id="loobu">Tagasi</button></div>';
-    $('#loobu').addEventListener('click', function () { valmis(); });
+    $('#loobu').addEventListener('click', function () { tagasiNimekiri = null; valmis(); });
     Array.prototype.forEach.call(document.querySelectorAll('#toiming .valik'), function (b) {
-      b.addEventListener('click', function () { kasitle({ toode: LAO.toode(b.dataset.id) }, '', aeg); });
+      b.addEventListener('click', function () {
+        var t = LAO.toode(b.dataset.id);
+        if (t) avaNimekirjast(t, 'riiulile ' + riiul.kood, function () { naitaRiiulit(LAO.riiul(riiul.id) || riiul, aeg); }, aeg);
+      });
     });
   }
+
+  /** Toode valiti nimekirjast: ava nagu skannimisel, aga jäta meelde, kuhu „← Tagasi” viib. */
+  function avaNimekirjast(t, silt, ava, aeg) {
+    kasitle({ toode: t }, '', aeg);
+    tagasiNimekiri = { silt: silt, ava: ava }; // pärast kasitle, sest see võib vormi ise lõpetada (kiirrežiim)
+    var kaart = document.querySelector('#toiming .toote-kaart');
+    if (kaart) kaart.insertAdjacentHTML('afterbegin', '<button type="button" class="nupp nupp-vaike tagasi-nimekirja">← Tagasi ' + esc(silt) + '</button>');
+  }
+
+  // ← Tagasi riiulile / otsingusse (toote vormist)
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.tagasi-nimekirja');
+    if (b && tagasiNimekiri) valmis();
+  });
 
   // -------------------------------------------------------------------------
   // SISSE / VÄLJA: koguse vorm
