@@ -109,13 +109,13 @@
       API.kutsu('logout').catch(function () { /* seadmest kustutame igal juhul */ });
     }
     API.salvestaSeanss(null);
-    location.hash = '#/login';
+    mine('#/login');
   }
 
   // Kui server ütleb, et seanss on kehtetu (aegunud või kasutaja lukustatud).
   API.kuiSeanssKehtetu = function (pohjus) {
     teade(pohjus || 'Logi uuesti sisse.', 'viga');
-    location.hash = '#/login';
+    mine('#/login');
   };
 
   // -------------------------------------------------------------------------
@@ -123,7 +123,7 @@
   // -------------------------------------------------------------------------
 
   function vaadeLogin() {
-    if (API.seanss()) { location.hash = '#/avaleht'; return; }
+    if (API.seanss()) { mine('#/avaleht'); return; }
     sisu.innerHTML =
       '<section class="kaart kitsas">' +
       '  <h1>Logi sisse</h1>' +
@@ -157,7 +157,7 @@
         seade: API.seadmeKirjeldus()
       }).then(function (s) {
         API.salvestaSeanss(s);
-        location.hash = '#/avaleht';
+        mine('#/avaleht');
         if (LAO.jarjekord) LAO.jarjekord.synkroniseeri();
         if (LAO.laeAndmed) LAO.laeAndmed().catch(function () {});
       }).catch(function (err) {
@@ -205,7 +205,7 @@
       }).then(function (s) {
         API.salvestaSeanss(s);
         teade('Admin loodud. Tere tulemast!');
-        location.hash = '#/avaleht';
+        mine('#/avaleht');
       }).catch(function (err) {
         hoivatud(vorm, false);
         $('#seadViga').textContent = err.message;
@@ -297,7 +297,7 @@
       };
       var enne = kokkuvote(LAO.andmed);
       LAO.laeAndmed().then(function (d) {
-        if (kokkuvote(LAO.andmed) !== enne && /avaleht/.test(location.hash)) vaadeAvaleht(null, true);
+        if (kokkuvote(LAO.andmed) !== enne && /avaleht/.test(aadress())) vaadeAvaleht(null, true);
       }).catch(function () { /* võrguta jääb seadmes olev */ });
     }
   }
@@ -428,7 +428,7 @@
   // VAADE: SEADED
   // -------------------------------------------------------------------------
 
-  var RAKENDUSE_VERSIOON = 'v45'; // sama number mis ?v= failis index.html
+  var RAKENDUSE_VERSIOON = 'v46'; // sama number mis ?v= failis index.html
 
   function vaadeSeaded() {
     var configUrl = (window.LAO_CONFIG && window.LAO_CONFIG.API_URL) || '';
@@ -600,16 +600,48 @@
     'kasutajad': { fn: vaadeKasutajad, admin: true }
   };
 
+  // --- Navigeerimine ---
+  // iPhone'i avakuvalt avatud rakenduses (navigator.standalone) unustab iOS kaameraloa iga kord, kui
+  // aadressi #-osa muutub, ja küsib luba uuesti (WebKiti viga 215884). Seal hoitakse praegust vaadet
+  // ainult mälus ja brauseri aadress ei muutu. Mujal (Safari, Android, arvuti) jääb tavaline #-aadress.
+  var ILMA_AADRESSITA = window.navigator.standalone === true;
+  var praeguneAadress = location.hash || '#/avaleht';
+
+  /** Praegune vaade kujul '#/vaade/param'. */
+  function aadress() { return ILMA_AADRESSITA ? praeguneAadress : location.hash; }
+
+  /** Ava vaade (kasuta seda location.hash = ... asemel). */
+  function mine(h) {
+    h = String(h || '');
+    if (h.charAt(0) !== '#') h = '#' + h;
+    if (!ILMA_AADRESSITA) { location.hash = h; return; }
+    if (h === praeguneAadress) return;
+    LAO.eelmineAadress = praeguneAadress;
+    praeguneAadress = h;
+    marsruut();
+  }
+
+  if (ILMA_AADRESSITA) {
+    // Lingid href="#/..." avavad vaate ilma aadressi muutmata
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest('a[href^="#/"], a[href="#"]');
+      if (!a || a.target) return;
+      e.preventDefault();
+      mine(a.getAttribute('href') === '#' ? '#/avaleht' : a.getAttribute('href'));
+    });
+  }
+
   function marsruut() {
     // Aadress kujul #/vaade või #/vaade/parameeter (nt #/toode/P-123)
-    var osad = (location.hash.replace(/^#\/?/, '') || 'avaleht').split('?')[0].split('/');
+    var osad = (aadress().replace(/^#\/?/, '') || 'avaleht').split('?')[0].split('/');
     var nimi = osad[0];
     var param = osad.slice(1).map(decodeURIComponent).join('/');
     var vaade = VAATED[nimi];
     var s = API.seanss();
-    if (!vaade) { location.hash = '#/avaleht'; return; }
-    if (!vaade.avalik && !s) { location.hash = '#/login'; return; }
-    if (vaade.admin && !onAdmin()) { location.hash = '#/avaleht'; return; }
+    if (!vaade) { mine('#/avaleht'); return; }
+    if (!vaade.avalik && !s) { mine('#/login'); return; }
+    if (vaade.admin && !onAdmin()) { mine('#/avaleht'); return; }
     // Eelmise vaate koristus (nt kaamera väljalülitamine)
     if (typeof LAO.kuiLahkud === 'function') { try { LAO.kuiLahkud(); } catch (e) { /* ignoreeri */ } }
     LAO.kuiLahkud = null;
@@ -618,8 +650,11 @@
     vaade.fn(param);
   }
 
-  window.addEventListener('hashchange', function (e) { LAO.eelmineAadress = e.oldURL; });
-  window.addEventListener('hashchange', marsruut);
+  window.addEventListener('hashchange', function (e) {
+    if (ILMA_AADRESSITA) { praeguneAadress = location.hash || '#/avaleht'; marsruut(); return; }
+    LAO.eelmineAadress = String(e.oldURL || '').replace(/^[^#]*/, '');
+    marsruut();
+  });
   // Esimene joonistamine alles siis, kui ka teised vaadete failid (nt js/tooted.js) on laetud
   // ja seadmesse salvestatud toodete nimekiri on mälus (IndexedDB, tavaliselt mõni ms).
   document.addEventListener('DOMContentLoaded', function () {
@@ -658,6 +693,8 @@
     vaated: VAATED,
     /** Joonistab praeguse vaate uuesti */
     marsruut: marsruut,
+    mine: mine,
+    aadress: aadress,
     ajaTekst: ajaTekst
   };
 
@@ -679,7 +716,7 @@
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (!oliKontroller) return;
       // Avalehel (pooleli vormi pole) värskenda kohe; mujal näita nuppu
-      if (/^#\/avaleht|^#?$/.test(location.hash) && !document.querySelector('dialog[open]')) { location.reload(); return; }
+      if (/^#\/avaleht|^#?$/.test(aadress()) && !document.querySelector('dialog[open]')) { location.reload(); return; }
       var riba = document.getElementById('uuendusRiba');
       if (riba) return;
       riba = document.createElement('div');

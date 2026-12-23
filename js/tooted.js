@@ -124,7 +124,7 @@
       (list.length > naita.length ? '<p class="vaike">Näidatakse esimesed 500. Kitsenda otsingut.</p>' : '');
 
     Array.prototype.forEach.call(document.querySelectorAll('#tooteTabel tr[data-id]'), function (tr) {
-      tr.addEventListener('click', function () { location.hash = '#/toode/' + encodeURIComponent(tr.dataset.id); });
+      tr.addEventListener('click', function () { LAO.mine('#/toode/' + encodeURIComponent(tr.dataset.id)); });
     });
   }
 
@@ -575,7 +575,7 @@
 
   /** Laeb andmed uuesti ja joonistab tootekaardi. */
   function varskenda(id) {
-    return LAO.laeAndmed().then(function () { if (location.hash.indexOf('#/toode/') === 0) vaadeToode(id); });
+    return LAO.laeAndmed().then(function () { if (LAO.aadress().indexOf('#/toode/') === 0) vaadeToode(id); });
   }
 
   LAO.avaLisaToode = avaLisaToode;

@@ -134,9 +134,9 @@
       }).join('') + '</tbody></table>' : '<p class="vaike">Midagi ei leitud.</p>';
     Array.prototype.forEach.call(document.querySelectorAll('#laoTabel tr.rida-klikitav'), function (tr) {
       tr.addEventListener('click', function () {
-        if (admin) { location.hash = '#/toode/' + encodeURIComponent(tr.dataset.id); return; }
+        if (admin) { LAO.mine('#/toode/' + encodeURIComponent(tr.dataset.id)); return; }
         var t = LAO.toode(tr.dataset.id);
-        if (t && t.koodid.length) location.hash = '#/skanni/' + encodeURIComponent(t.koodid[0].kood);
+        if (t && t.koodid.length) LAO.mine('#/skanni/' + encodeURIComponent(t.koodid[0].kood));
       });
     });
   }
