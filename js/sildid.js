@@ -645,7 +645,7 @@
       '  <div class="pealkirjarida"><h1>Sildid</h1><span class="vaike" id="valitudArv"></span></div>' +
       '  <div class="sildid-paigutus">' +
       '    <div class="sildid-vasak">' +
-      '      <div class="segment" id="allikas">' +
+      '      <div class="segment segment-4" id="allikas">' +
       '        <label><input type="radio" name="allikas" value="tooted"><span>Varuosad</span></label>' +
       '        <label><input type="radio" name="allikas" value="tooriistad"><span>Tööriistad</span></label>' +
       '        <label><input type="radio" name="allikas" value="riiulid"><span>Riiulid</span></label>' +
@@ -746,11 +746,11 @@
       $('#sKategooria').hidden = !tooriistaFiltrid;
       $('#sRiiul').hidden = !tooriistaFiltrid;
       var list = filtreeritud();
-      $('#sNimekiri').innerHTML = list.length ? '<table class="tabel"><tbody>' + list.map(function (x) {
+      $('#sNimekiri').innerHTML = list.length ? '<table class="tabel tabel-kompakt"><tbody>' + list.map(function (x) {
         var k = valik[x.voti];
-        return '<tr><td class="lk"><label class="linnuke"><input type="checkbox" data-voti="' + esc(x.voti) + '"' + (k ? ' checked' : '') + '>' +
+        return '<tr><td class="lk k-nimi"><label class="linnuke"><input type="checkbox" data-voti="' + esc(x.voti) + '"' + (k ? ' checked' : '') + '>' +
           '<span><b>' + esc(x.nimi) + '</b><br><span class="vaike">' + esc(x.info) + '</span></span></label></td>' +
-          '<td class="arv"><input type="number" min="0" max="999" value="' + (k || 1) + '" data-kogus="' + esc(x.voti) + '" aria-label="Siltide arv"></td></tr>';
+          '<td class="arv k-seis"><input type="number" min="0" max="999" value="' + (k || 1) + '" data-kogus="' + esc(x.voti) + '" aria-label="Siltide arv"></td></tr>';
       }).join('') + '</tbody></table>' : '<p class="vaike">' + (allikas === 'tyhjad' ? 'Vajuta „Loo uued koodid”.' : 'Midagi ei leitud.') + '</p>';
       Array.prototype.forEach.call(document.querySelectorAll('#sNimekiri [data-voti]'), function (c) {
         c.addEventListener('change', function () {

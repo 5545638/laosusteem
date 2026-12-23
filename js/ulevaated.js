@@ -62,12 +62,13 @@
   function vaadeLadu() {
     sisu.innerHTML =
       '<section class="kaart">' +
-      '  <div class="pealkirjarida"><h1>Ladu</h1><button id="laoCsv" class="nupp" type="button">⬇ CSV (Excel)</button></div>' +
+      '  <div class="pealkirjarida"><h1>Laoseis</h1><button id="laoCsv" class="nupp" type="button">⬇ CSV (Excel)</button></div>' +
       '  <div class="tooriba">' +
       '    <input id="lOtsing" type="search" placeholder="Otsi nimetuse, koodi või kategooria järgi" value="' + esc(laoFilter.otsing) + '">' +
-      '    <select id="lTyyp"><option value="">Kõik tüübid</option><option value="VARUOSA">Varuosad</option><option value="TÖÖRIIST">Tööriistad</option></select>' +
-      '    <select id="lKategooria"></select><select id="lRiiul"></select>' +
-      '    <label class="linnuke"><input id="lMadal" type="checkbox"> Alla miinimumi</label>' +
+      LAO.filtriKast(
+        '    <select id="lTyyp"><option value="">Kõik tüübid</option><option value="VARUOSA">Varuosad</option><option value="TÖÖRIIST">Tööriistad</option></select>' +
+        '    <select id="lKategooria"></select><select id="lRiiul"></select>' +
+        '    <label class="linnuke"><input id="lMadal" type="checkbox"> Alla miinimumi</label>') +
       '  </div>' +
       '  <p id="laoArv" class="vaike"></p>' +
       '  <div id="laoTabel"><p>Laadin…</p></div>' +
@@ -115,22 +116,28 @@
     var admin = LAO.onAdmin();
     var madal = list.filter(LAO.allMiinimumi).length;
     $('#laoArv').textContent = list.length + ' toodet' + (madal ? ' · ' + madal + ' alla miinimumi' : '');
-    $('#laoTabel').innerHTML = list.length ? '<table class="tabel"><thead><tr><th>Kood(id)</th><th>Nimetus</th><th>Tüüp</th><th>Kategooria</th>' +
+    LAO.uuendaFiltriKast();
+    $('#laoTabel').innerHTML = list.length ? '<table class="tabel tabel-kompakt"><thead><tr><th>Kood(id)</th><th>Nimetus</th><th>Tüüp</th><th>Kategooria</th>' +
       '<th>Riiul</th><th>Saldo / olek</th><th>Miinimum</th></tr></thead><tbody>' + list.map(function (t) {
         var r = LAO.riiul(t.riiul_id);
-        // Adminil avab rida tootekaardi (andmete, koodide ja saldo muutmine)
-        var klass = (LAO.allMiinimumi(t) ? 'rida-madal' : '') + (admin && !t.ootel ? ' rida-klikitav' : '');
+        // Adminil avab rida tootekaardi (andmete, koodide ja saldo muutmine),
+        // laotöötajal sama kaardi nagu skannimine (VÄLJA/SISSE või tööriista andmine/tagastus)
+        var klass = (LAO.allMiinimumi(t) ? 'rida-madal' : '') + (!t.ootel && (admin || t.koodid.length) ? ' rida-klikitav' : '');
         return '<tr class="' + klass + '" data-id="' + esc(t.id) + '">' +
-          '<td data-silt="Kood"><code>' + esc(t.koodid.map(function (k) { return k.kood; }).join(', ') || (t.ootel ? '(saatmata)' : '')) + '</code></td>' +
-          '<td data-silt="Nimetus"><b>' + esc(t.nimetus) + '</b></td>' +
-          '<td data-silt="Tüüp">' + esc(LAO.tyypNimi(t.tyyp)) + '</td>' +
-          '<td data-silt="Kategooria">' + esc(t.kategooria) + '</td>' +
-          '<td data-silt="Riiul">' + esc(r ? r.kood : '') + '</td>' +
-          '<td data-silt="Saldo">' + LAO.seisHtml(t) + '</td>' +
-          '<td data-silt="Miinimum">' + esc(t.miinimumkogus === null ? '' : LAO.arvTekst(t.miinimumkogus) + ' ' + t.yhik) + '</td></tr>';
+          '<td data-silt="Kood" class="k-alam"><code>' + esc(t.koodid.map(function (k) { return k.kood; }).join(', ') || (t.ootel ? '(saatmata)' : '')) + '</code></td>' +
+          '<td data-silt="Nimetus" class="k-nimi"><b>' + esc(t.nimetus) + '</b></td>' +
+          '<td data-silt="Tüüp" class="k-peida">' + esc(LAO.tyypNimi(t.tyyp)) + '</td>' +
+          '<td data-silt="Kategooria" class="k-alam">' + esc(t.kategooria) + '</td>' +
+          '<td data-silt="Riiul" class="k-alam">' + esc(r ? r.kood : '') + '</td>' +
+          '<td data-silt="Saldo" class="k-seis">' + LAO.seisHtml(t) + '</td>' +
+          '<td data-silt="Miinimum" class="k-alam" data-eesliide="min ">' + esc(t.miinimumkogus === null ? '' : LAO.arvTekst(t.miinimumkogus) + ' ' + t.yhik) + '</td></tr>';
       }).join('') + '</tbody></table>' : '<p class="vaike">Midagi ei leitud.</p>';
-    if (admin) Array.prototype.forEach.call(document.querySelectorAll('#laoTabel tr.rida-klikitav'), function (tr) {
-      tr.addEventListener('click', function () { location.hash = '#/toode/' + encodeURIComponent(tr.dataset.id); });
+    Array.prototype.forEach.call(document.querySelectorAll('#laoTabel tr.rida-klikitav'), function (tr) {
+      tr.addEventListener('click', function () {
+        if (admin) { location.hash = '#/toode/' + encodeURIComponent(tr.dataset.id); return; }
+        var t = LAO.toode(tr.dataset.id);
+        if (t && t.koodid.length) location.hash = '#/skanni/' + encodeURIComponent(t.koodid[0].kood);
+      });
     });
   }
 
@@ -173,17 +180,17 @@
     if (!$('#valjasTabel')) return;
     var list = valjasList();
     $('#valjasArv').textContent = list.length + ' tööriista';
-    $('#valjasTabel').innerHTML = list.length ? '<table class="tabel"><thead><tr><th>Tööriist</th><th>Kood</th><th>Olek</th>' +
+    $('#valjasTabel').innerHTML = list.length ? '<table class="tabel tabel-kompakt"><thead><tr><th>Tööriist</th><th>Kood</th><th>Olek</th>' +
       '<th>Kellel / kus</th><th>Alates</th><th>Päevi</th><th></th></tr></thead><tbody>' + list.map(function (t) {
         var p = paevi(t.alates);
         return '<tr' + (p >= 30 ? ' class="rida-madal"' : '') + '>' +
-          '<td data-silt="Tööriist"><b>' + esc(t.nimetus) + '</b></td>' +
-          '<td data-silt="Kood"><code>' + esc(t.koodid.map(function (k) { return k.kood; }).join(', ')) + '</code></td>' +
-          '<td data-silt="Olek">' + LAO.seisHtml({ tyyp: 'TÖÖRIIST', olek: t.olek }) + '</td>' +
-          '<td data-silt="Kellel / kus">' + esc(t.kellele) + '</td>' +
-          '<td data-silt="Alates">' + esc(LAO.aeg(t.alates)) + '</td>' +
-          '<td data-silt="Päevi"><b>' + esc(p) + '</b></td>' +
-          '<td class="tegevused">' + (t.olek === 'VÄLJA ANTUD'
+          '<td data-silt="Tööriist" class="k-nimi"><b>' + esc(t.nimetus) + '</b></td>' +
+          '<td data-silt="Kood" class="k-alam"><code>' + esc(t.koodid.map(function (k) { return k.kood; }).join(', ')) + '</code></td>' +
+          '<td data-silt="Olek" class="' + (t.olek === 'VÄLJA ANTUD' ? 'k-peida' : 'k-alam') + '">' + LAO.seisHtml({ tyyp: 'TÖÖRIIST', olek: t.olek }) + '</td>' +
+          '<td data-silt="Kellel / kus" class="k-seis"><b>' + esc(t.kellele) + '</b></td>' +
+          '<td data-silt="Alates" class="k-alam" data-eesliide="alates ">' + esc(LAO.aeg(t.alates)) + '</td>' +
+          '<td data-silt="Päevi" class="k-alam"><b>' + esc(p) + '</b><span class="k-ainult-telefon"> päeva</span></td>' +
+          '<td class="tegevused k-tegevus">' + (t.olek === 'VÄLJA ANTUD'
             ? '<button type="button" class="nupp tagasta-nupp" data-id="' + esc(t.id) + '">Tagasta</button>' : '') + '</td></tr>';
       }).join('') + '</tbody></table>' : '<p class="kaart-teade info">Kõik tööriistad on laos.</p>';
     Array.prototype.forEach.call(document.querySelectorAll('#valjasTabel .tagasta-nupp'), function (b) {
@@ -236,7 +243,7 @@
     sisu.innerHTML =
       '<section class="kaart">' +
       '  <div class="pealkirjarida"><h1>Ajalugu</h1><button id="ajCsv" class="nupp" type="button">⬇ CSV (Excel)</button></div>' +
-      '  <form id="ajVorm" class="tooriba">' +
+      '  <form id="ajVorm" class="tooriba">' + LAO.filtriKast(
       '    <label class="vaike">Alates<input type="date" name="alates" value="' + esc(ajaluguFilter.alates) + '"></label>' +
       '    <label class="vaike">Kuni<input type="date" name="kuni" value="' + esc(ajaluguFilter.kuni) + '"></label>' +
       '    <select name="toote_id"><option value="">Kõik tooted</option>' + tooted.map(function (t) {
@@ -245,13 +252,14 @@
       '    <select name="tyyp"><option value="">Kõik tüübid</option>' + TYYBID.map(function (t) {
         return '<option value="' + t + '"' + (t === ajaluguFilter.tyyp ? ' selected' : '') + '>' + esc(TYYP_NIMI[t] || t) + '</option>';
       }).join('') + '</select>' +
-      '    <select name="kasutaja_id"><option value="">Kõik kasutajad</option></select>' +
+      '    <select name="kasutaja_id"><option value="">Kõik kasutajad</option></select>') +
       '  </form>' +
       '  <p id="ajArv" class="vaike"></p>' +
       '  <div id="ajTabel"><p>Laadin…</p></div>' +
       '</section>';
     var vorm = $('#ajVorm');
     joonistaKasutajad();
+    LAO.uuendaFiltriKast();
     vorm.addEventListener('change', function () {
       ['alates', 'kuni', 'toote_id', 'tyyp', 'kasutaja_id'].forEach(function (n) { ajaluguFilter[n] = vorm[n].value; });
       laeAjalugu();
@@ -288,7 +296,7 @@
       kasutajad = d.kasutajad;
       joonistaKasutajad();
       $('#ajArv').textContent = d.kokku + ' liikumist' + (d.kokku > d.read.length ? ' (näidatakse ' + d.read.length + ' uusimat, CSV-s kuni 5000)' : '');
-      $('#ajTabel').innerHTML = d.read.length ? '<table class="tabel ajalugu"><thead><tr><th>Aeg</th><th>Tüüp</th><th>Toode</th><th>Kogus</th>' +
+      $('#ajTabel').innerHTML = d.read.length ? '<table class="tabel tabel-kompakt ajalugu"><thead><tr><th>Aeg</th><th>Tüüp</th><th>Toode</th><th>Kogus</th>' +
         '<th>Kellele / kuhu</th><th>Märkus</th><th>Kasutaja</th></tr></thead><tbody>' + d.read.map(function (r) {
           var klass = r.tyhistatud ? 'rida-tyhistatud' : (r.konflikt && !r.lahendatud) ? 'rida-madal' : '';
           var silt = r.tyhistatud ? ' <span class="silt">tühistatud</span>' : '';
@@ -297,13 +305,13 @@
           var kogus = ['SISSE', 'VÄLJA', 'KORRIGEERIMINE'].indexOf(r.tyyp) >= 0 ? LAO.arvTekst(r.kogus) + ' ' + r.yhik : '';
           if (kogus && r.summa !== null && r.summa !== undefined) kogus += ' · ' + LAO.rahaTekst(r.summa);
           return '<tr class="' + klass + '">' +
-            '<td data-silt="Aeg">' + esc(LAO.aeg(r.aeg)) + '</td>' +
-            '<td data-silt="Tüüp"><b>' + esc(TYYP_NIMI[r.tyyp] || r.tyyp) + '</b>' + silt + '</td>' +
-            '<td data-silt="Toode">' + esc(r.nimetus) + '</td>' +
-            '<td data-silt="Kogus">' + esc(kogus) + '</td>' +
-            '<td data-silt="Kellele / kuhu">' + esc(r.kellele_kuhu) + '</td>' +
-            '<td data-silt="Märkus">' + esc(r.markus) + (r.konflikt ? '<div class="vaike tekst-hoiatus">' + esc(r.pohjus) + '</div>' : '') + '</td>' +
-            '<td data-silt="Kasutaja">' + esc(r.kasutaja) + '</td></tr>';
+            '<td data-silt="Aeg" class="k-alam">' + esc(LAO.aeg(r.aeg)) + '</td>' +
+            '<td data-silt="Tüüp" class="k-ees"><b class="aj-tyyp aj-' + esc(String(r.tyyp).toLowerCase()) + '">' + esc(TYYP_NIMI[r.tyyp] || r.tyyp) + '</b>' + silt + '</td>' +
+            '<td data-silt="Toode" class="k-nimi">' + esc(r.nimetus) + '</td>' +
+            '<td data-silt="Kogus" class="k-seis">' + esc(kogus) + '</td>' +
+            '<td data-silt="Kellele / kuhu" class="k-alam" data-eesliide="→ ">' + esc(r.kellele_kuhu) + '</td>' +
+            '<td data-silt="Märkus" class="k-alam k-lai">' + esc(r.markus) + (r.konflikt ? '<div class="vaike tekst-hoiatus">' + esc(r.pohjus) + '</div>' : '') + '</td>' +
+            '<td data-silt="Kasutaja" class="k-alam">' + esc(r.kasutaja) + '</td></tr>';
         }).join('') + '</tbody></table>' : '<p class="vaike">Liikumisi ei leitud.</p>';
     }).catch(function (err) {
       if ($('#ajTabel')) $('#ajTabel').innerHTML = '<p class="vormi-viga">' + esc(err.message) + '</p>';

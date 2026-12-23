@@ -20,8 +20,9 @@
       '      <button id="lisaRiiul" class="nupp nupp-pohi" type="button">+ Lisa riiul</button></div></div>' +
       '  <div class="tooriba">' +
       '    <input id="rOtsing" type="search" placeholder="Otsi koodi või nimetuse järgi" value="' + esc(filter.otsing) + '">' +
-      '    <select id="rTsoon"></select>' +
-      '    <label class="linnuke"><input id="rArhiiv" type="checkbox"> Näita arhiveerituid</label>' +
+      LAO.filtriKast(
+        '    <select id="rTsoon"></select>' +
+        '    <label class="linnuke"><input id="rArhiiv" type="checkbox"> Näita arhiveerituid</label>') +
       '  </div>' +
       '  <p id="riiuliArv" class="vaike"></p>' +
       '  <div id="riiuliTabel"><p>Laadin…</p></div>' +
@@ -58,6 +59,7 @@
     $('#rTsoon').innerHTML = '<option value="">Kõik tsoonid</option>' + LAO.unikaalsed(d.riiulid, 'tsoon').map(function (z) {
       return '<option' + (z === filter.tsoon ? ' selected' : '') + '>' + esc(z) + '</option>';
     }).join('');
+    LAO.uuendaFiltriKast();
 
     var otsing = filter.otsing.trim().toLowerCase();
     var arv = tooteidRiiulil();
@@ -74,23 +76,29 @@
       return;
     }
     $('#riiuliTabel').innerHTML =
-      '<table class="tabel"><thead><tr><th>Kood</th><th>Nimetus</th><th>Tsoon</th><th>Tooteid</th><th></th></tr></thead><tbody>' +
+      '<table class="tabel tabel-kompakt"><thead><tr><th>Kood</th><th>Nimetus</th><th>Tsoon</th><th>Tooteid</th><th></th></tr></thead><tbody>' +
       list.map(function (r) {
-        return '<tr' + (r.arhiveeritud ? ' class="rida-arhiiv"' : '') + '>' +
-          '<td data-silt="Kood"><code>' + esc(r.kood) + '</code>' + (r.arhiveeritud ? ' <span class="silt">arhiveeritud</span>' : '') + '</td>' +
-          '<td data-silt="Nimetus">' + esc(r.nimetus) + '</td>' +
-          '<td data-silt="Tsoon">' + esc(r.tsoon) + '</td>' +
-          '<td data-silt="Tooteid">' + (arv[r.id] || 0) + '</td>' +
-          '<td class="tegevused">' +
-          '<button class="nupp nupp-vaike" data-t="tooted" data-id="' + esc(r.id) + '">Tooted</button>' +
+        // Rida avab riiuli tooted; nupud Muuda ja Silt
+        return '<tr class="rida-klikitav' + (r.arhiveeritud ? ' rida-arhiiv' : '') + '" data-riiul="' + esc(r.id) + '">' +
+          '<td data-silt="Kood" class="k-nimi"><code><b>' + esc(r.kood) + '</b></code>' + (r.arhiveeritud ? ' <span class="silt">arhiveeritud</span>' : '') + '</td>' +
+          '<td data-silt="Tooteid" class="k-seis k-ainult-telefon">' + (arv[r.id] || 0) + ' toodet</td>' +
+          '<td data-silt="Nimetus" class="k-alam">' + esc(r.nimetus) + '</td>' +
+          '<td data-silt="Tsoon" class="k-alam">' + esc(r.tsoon) + '</td>' +
+          '<td data-silt="Tooteid" class="k-peida">' + (arv[r.id] || 0) + '</td>' +
+          '<td class="tegevused k-tegevus">' +
           '<button class="nupp nupp-vaike" data-t="muuda" data-id="' + esc(r.id) + '">Muuda</button>' +
-          '<button class="nupp nupp-vaike" data-t="silt" data-id="' + esc(r.id) + '">Prindi silt</button>' +
-          (r.arhiveeritud
-            ? '<button class="nupp nupp-vaike" data-t="taasta" data-id="' + esc(r.id) + '">Taasta</button>'
-            : '<button class="nupp nupp-vaike nupp-oht" data-t="arhiveeri" data-id="' + esc(r.id) + '">Arhiveeri</button>') +
+          '<button class="nupp nupp-vaike" data-t="silt" data-id="' + esc(r.id) + '">🖨 Silt</button>' +
+          (r.arhiveeritud ? '<button class="nupp nupp-vaike" data-t="taasta" data-id="' + esc(r.id) + '">Taasta</button>' : '') +
           '</td></tr>';
       }).join('') + '</tbody></table>';
 
+    Array.prototype.forEach.call(document.querySelectorAll('#riiuliTabel tr[data-riiul]'), function (tr) {
+      tr.addEventListener('click', function (e) {
+        if (e.target.closest('button')) return;
+        var r = LAO.riiul(tr.dataset.riiul);
+        naitaTooteid(r, arv[r.id] || 0);
+      });
+    });
     Array.prototype.forEach.call(document.querySelectorAll('#riiuliTabel [data-t]'), function (b) {
       b.addEventListener('click', function () {
         var r = LAO.riiul(b.dataset.id);
@@ -112,18 +120,22 @@
       });
   }
 
-  function avaMuudaRiiul(r) {
-    LAO.modaal('Muuda riiulit',
+  function avaMuudaRiiul(r, tooteid) {
+    var d = LAO.modaal('Muuda riiulit',
       '<form autocomplete="off">' +
       '<label>Kood *<input name="kood" required value="' + esc(r.kood) + '" autocapitalize="characters"></label>' +
       '<p class="vaike">Koodi muutmisel tuleb riiuli silt uuesti printida.</p>' +
       '<label>Nimetus / kirjeldus<input name="nimetus" value="' + esc(r.nimetus) + '"></label>' +
       '<label>Tsoon<input name="tsoon" list="tsoonid" value="' + esc(r.tsoon) + '"></label>' + tsoonideList() +
-      LAO.MODAALI_NUPUD + '</form>',
+      LAO.MODAALI_NUPUD +
+      (r.arhiveeritud ? '' : '<p class="modaal-oht"><button type="button" class="nupp nupp-vaike nupp-oht" id="arhiveeriRiiul">Arhiveeri riiul</button></p>') +
+      '</form>',
       function (v) {
         return API.kutsu('riiulid.muuda', { id: r.id, kood: v.kood.value, nimetus: v.nimetus.value, tsoon: v.tsoon.value })
           .then(function () { teade('Salvestatud.'); return laeJaJoonista(); });
       });
+    var ab = d.querySelector('#arhiveeriRiiul');
+    if (ab) ab.addEventListener('click', function () { d.close(); arhiveeri(r, tooteid); });
   }
 
   function arhiveeri(r, tooteid) {

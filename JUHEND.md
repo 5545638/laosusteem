@@ -160,13 +160,22 @@ Kui avad esimest korda SKANNI, SISSE, VÄLJA või TÖÖRIISTA vaate, küsib brau
 - Kaamera lülitatakse sisse ja välja nupuga 📷 skannimisvälja kõrval. Valik jääb seadmesse meelde: telefonis on kaamera vaikimisi sees, arvutis väljas.
 - Arvutis töötab USB-vöötkoodiskanner ilma seadistamata. Ava SISSE või VÄLJA, vaata, et kursor oleks skannimisväljas, ja skanni. Skanner vajutab ise Enterit.
 
+### Avaleht
+
+- Üleval suur nupp **📷 Skanni kood** – sobib kõigeks.
+- **Mida teed?** – kolm igapäevast tegevust: **Võta laost** (= VÄLJA, varuosa masinale või tööle), **Too lattu** (= SISSE, uus kaup või ülejääk tagasi) ja **Tööriist** (anna välja / võta tagasi).
+- **Vaata** – **Laoseis** (otsing, saldod; näitab, mitu toodet on alla miinimumi) ja **Väljas** (kellel on tööriistad).
+- All väikesed nupud: **Paiguta riiulile**, **Ajalugu**, **Seaded**. Adminil on lisaks kokkuvolditud **⚙ Haldus** (tooted, riiulid, sildid, masinate kulud, kasutajad, konfliktid). Lahendamata konfliktide korral on Haldus kohe lahti ja arv näha.
+- **Laoseis** telefonis: üks rida toote kohta (nimi ja saldo, all kood, kategooria, riiul, miinimum). Filtrid on nupu **Filtrid** all. Laotöötaja vajutus reale avab sama kaardi nagu skannimine (VÄLJA/SISSE või tööriista andmine/tagastus), admin näeb tootekaarti.
+
 ### Skannimise vaated
 
 - **📷 SKANNI (avalehe ülemine nupp):** skanni ükskõik mida – rakendus pakub ise tegevuse. Varuosal on nupud **− VÄLJA** ja **+ SISSE**, tööriistal **ANNA VÄLJA** või **TAGASTA LATTU**, riiulil näidatakse selle tooteid. Režiimi pole vaja enne valida.
 - **Tööriista väljaandmine:** viimati kasutatud saajad on suurte nuppudena – vajutus nimele annab tööriista kohe välja.
 - **⚡ Kiirrežiim (SISSE ja VÄLJA vaates, linnuke juhise all):** iga skannimine salvestab kohe koguse 1 ilma vormita (VÄLJA puhul viimati valitud masinale). Sama toodet uuesti skannides lisandub veel 1. Vale skannimise korral vajuta **Tühista**. Kui VÄLJA viiks saldo negatiivseks, avaneb tavaline vorm.
 - **🖨 Silt:** skannitud toote kaardil ja uue toote tulemuses – avab kohe prindiakna.
-- **SISSE ühe voona:** skanni toode → **1. Andmed** (uuel tootel nimi, kirjeldus, kogus; olemasoleval kogus ja vajadusel kirjeldus) → **Edasi: riiul** → **2. Riiul**: kaamera ootab riiuli silti (olemasoleval tootel ka „✓ Jääb riiulile …”) → **3. Kinnita**: kokkuvõte → **✓ KINNITA**. Uus toode luuakse kohe koos riiuli ja kirjeldusega. SKANNI vaates läbib uus kood sama voo. Kiirrežiimis (⚡) jääb voog vahele.
+- **SISSE olemasoleva tootega, millel on riiul:** skanni → vajadusel muuda kogust → **✓ KINNITA SISSE** (riiul jääb samaks). Teisele riiulile panemiseks vajuta **📍 Pane teisele riiulile**.
+- **SISSE uue tootega (või tootega ilma riiulita):** skanni toode → **1. Andmed** (uuel tootel nimi, kirjeldus, kogus; olemasoleval kogus, kirjeldus nupu **✎ Lisa kirjeldus** all) → **Edasi: riiul** → **2. Riiul**: kaamera ootab riiuli silti (olemasoleval tootel ka „✓ Jääb riiulile …”) → **3. Kinnita**: kokkuvõte → **✓ KINNITA**. Uus toode luuakse kohe koos riiuli ja kirjeldusega. SKANNI vaates läbib uus kood sama voo. Kiirrežiimis (⚡) jääb voog vahele.
 - **Uus toode VÄLJA ja TÖÖRIIST vaates:** sisesta nimi → **Salvesta** → rakendus palub kohe **skannida riiuli sildi** (või vali riiul nimekirjast / **Jäta vahele**) → edasi kogus või tööriista väljaandmine. Olemasolevale tootele saab SKANNI vaates riiuli määrata nupuga **📍 Vali riiul**.
 - **Toote kirjeldus:** skannitud toote kaardil **✎ Lisa kirjeldus / Muuda kirjeldust** – püsiv tekst toote juures (nt mõõdud, sobivus, kust tellida), näha iga skannimise ajal. Uue toote vormis on väli „Kirjeldus”. Salvestamiseks on vaja internetti. Märkus SISSE/VÄLJA vormis kehtib ainult selle ühe liikumise kohta.
 - **Tagastus ilma skannimata:** avalehel **VÄLJAS** → **Tagasta** → **Kinnita tagastus**.
