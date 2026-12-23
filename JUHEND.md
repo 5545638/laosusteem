@@ -157,6 +157,9 @@ Kui avad esimest korda SKANNI, SISSE, VÄLJA või TÖÖRIISTA vaate, küsib brau
 - **Kui vajutasid kogemata „Keela”:**
   - **Android Chrome:** puuduta aadressiriba vasakus servas olevat ikooni → **Õigused** → **Kaamera** → **Luba**.
   - **iPhone Safari:** ava **Seaded → Safari → Kaamera** ja vali **Küsi** või **Luba**.
+- **Et iPhone ei küsiks luba iga kord:**
+  - **Safaris:** ava rakendus, puuduta aadressiribal **aA** (või ⋯) → **Veebisaidi seaded** → **Kaamera** → **Luba**. Kõigi saitide jaoks: **Seaded → Rakendused → Safari → Kaamera → Luba**.
+  - **Avakuvalt avatud rakenduses** seda seadet pole – iOS küsib luba igal rakenduse avamisel üks kord. Rakenduse sees vaateid vahetades (nt SKANNI → avaleht → VÄLJA) enam uuesti ei küsita (alates v46). Kui see ka häirib, kasuta rakendust Safaris koos ülaltoodud seadega.
 - Kaamera lülitatakse sisse ja välja nupuga **Kaamera** skannimisvälja kõrval. Valik jääb seadmesse meelde: telefonis on kaamera vaikimisi sees, arvutis väljas.
 - Arvutis töötab USB-vöötkoodiskanner ilma seadistamata. Ava SISSE või VÄLJA, vaata, et kursor oleks skannimisväljas, ja skanni. Skanner vajutab ise Enterit.
 
@@ -211,7 +214,7 @@ Avakuvalt avaneb rakendus nagu tavaline äpp: täisekraanil, ilma brauseri aadre
 2. Vajuta allservas jagamisnuppu **⎙** (ruut noolega).
 3. Vali **Lisa avakuvale** (Add to Home Screen) → **Lisa**.
 
-Kaamera luba küsitakse avakuvalt avatud rakenduses uuesti üks kord.
+Kaamera luba küsitakse avakuvalt avatud rakenduses igal avamisel üks kord (vt 6b).
 
 **Uuendused:** kui GitHubis on uus versioon, laadib rakendus selle taustal alla ja näitab teadet „Rakendus uuendati. Värskenda lehte…”. Siis sulge rakendus ja ava uuesti.
 

@@ -159,7 +159,7 @@
       '<div class="nupurida"><button type="button" class="nupp" data-sulge>Sulge</button></div></form>',
       function () {});
     Array.prototype.forEach.call(d.querySelectorAll('tr[data-id]'), function (tr) {
-      tr.addEventListener('click', function () { d.close(); location.hash = '#/toode/' + encodeURIComponent(tr.dataset.id); });
+      tr.addEventListener('click', function () { d.close(); LAO.mine('#/toode/' + encodeURIComponent(tr.dataset.id)); });
     });
   }
 

@@ -188,6 +188,53 @@
 
   var loendur = 0;
 
+  // --- Jagatud kaameravoog ---
+  // iPhone küsib kaameraluba uuesti, kui getUserMedia't kutsutakse korduvalt (eriti avakuvalt avatud
+  // rakenduses, kus iga vaate vahetus muudab aadressi #-osa). Seepärast ei suleta voogu vaatest
+  // lahkudes kohe: see jääb HOIA_MS ajaks alles ja järgmine skanner võtab sama voo üle ilma uue loata.
+  // Rakendusest lahkudes (document.hidden) või kaamera nupuga välja lülitades suletakse voog kohe.
+  var HOIA_MS = 90000;
+  var jagatud = { voog: null, kaameraId: null, taimer: null };
+
+  function peataRajad(s) { if (s) s.getTracks().forEach(function (t) { t.stop(); }); }
+
+  function voogElus(s) {
+    return !!s && s.getVideoTracks().some(function (t) { return t.readyState === 'live'; });
+  }
+
+  function sulgeJagatud() {
+    clearTimeout(jagatud.taimer);
+    peataRajad(jagatud.voog);
+    jagatud = { voog: null, kaameraId: null, taimer: null };
+  }
+
+  /** Annab kaameravoo: hoitud voo, kui see on sama kaameraga ja töötab, muidu küsib uue. */
+  function votaVoog(kaameraId) {
+    clearTimeout(jagatud.taimer);
+    if (voogElus(jagatud.voog) && jagatud.kaameraId === kaameraId) {
+      var s = jagatud.voog;
+      jagatud = { voog: null, kaameraId: null, taimer: null };
+      s.getVideoTracks().forEach(function (t) { t.enabled = true; });
+      return Promise.resolve(s);
+    }
+    sulgeJagatud();
+    var v = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+    if (kaameraId) v.deviceId = { exact: kaameraId };
+    else v.facingMode = { ideal: 'environment' };
+    return navigator.mediaDevices.getUserMedia({ audio: false, video: v });
+  }
+
+  /** Skanner ei vaja voogu enam: hoia see veidi aega alles või sulge kohe (kohe = true). */
+  function annaVoogTagasi(s, kaameraId, kohe) {
+    if (!s) return;
+    if (kohe || document.hidden || !voogElus(s)) { peataRajad(s); return; }
+    sulgeJagatud();
+    s.getVideoTracks().forEach(function (t) { t.enabled = false; });
+    jagatud = { voog: s, kaameraId: kaameraId, taimer: setTimeout(sulgeJagatud, HOIA_MS) };
+  }
+
+  document.addEventListener('visibilitychange', function () { if (document.hidden) sulgeJagatud(); });
+
   function looSkanner(konteiner, kuiKood, valikud) {
     valikud = valikud || {};
     var id = 'kaamera' + (++loendur);
@@ -238,7 +285,7 @@
     // Põhiviis: oma videovoog kõrge resolutsiooniga + ZXing-C++ (WebAssembly) dekooder,
     // mis loeb pildi nähtava osa täisresolutsioonis (~5–20 ms kaadri kohta).
     // Varuviis (kui WebAssembly ei laadi): html5-qrcode nagu varem.
-    var voog = null, video = null, tsykliId = 0, varuviis = false;
+    var voog = null, voogKaamera = '', video = null, tsykliId = 0, varuviis = false;
 
     function kaivitaKaamera() {
       if (kaameraSees) return Promise.resolve();
@@ -273,14 +320,16 @@
 
     function kaivitaOmaKaamera(tsykkel) {
       var valitud = valitudKaamera().id || automaatneKaamera();
-      return avaVoog(valitud).catch(function (err) {
+      var kasutatud = valitud;
+      return votaVoog(valitud).catch(function (err) {
         // Valitud kaamerat pole enam (nt teine seade) – proovi automaatset tagakaamerat
         if (!valitud || /NotAllowed|Permission/i.test(String(err && (err.name || err.message || err)))) throw err;
         unustaAutomaatne();
-        return avaVoog('');
+        kasutatud = '';
+        return votaVoog('');
       }).then(function (s) {
-        if (tsykkel !== tsykliId) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
-        voog = s;
+        if (tsykkel !== tsykliId) { annaVoogTagasi(s, kasutatud); return; }
+        voog = s; voogKaamera = kasutatud;
         var rada = s.getVideoTracks()[0];
         // Pidev teravustamine, kus brauser seda lubab (iOS teeb seda niigi)
         try { rada.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function () {}); } catch (e) { /* ignoreeri */ }
@@ -309,13 +358,6 @@
           peataKaamera().then(kaivitaKaamera);
         }
       }).catch(function () { /* ignoreeri */ });
-    }
-
-    function avaVoog(kaameraId) {
-      var v = { width: { ideal: 1920 }, height: { ideal: 1080 } };
-      if (kaameraId) v.deviceId = { exact: kaameraId };
-      else v.facingMode = { ideal: 'environment' };
-      return navigator.mediaDevices.getUserMedia({ audio: false, video: v });
     }
 
     var louend = null, louendCtx = null;
@@ -387,20 +429,22 @@
       });
     }
 
-    function peataKaamera() {
+    /** kohe = true: kaamera suletakse päriselt (nupp „Kaamera” välja), muidu jääb voog hetkeks järgmisele skannerile. */
+    function peataKaamera(kohe) {
       if (!kaameraSees) return Promise.resolve();
       kaameraSees = false;
       tsykliId++;
       kaameraNupp.classList.remove('aktiivne');
       raam.hidden = true;
-      if (voog) { voog.getTracks().forEach(function (t) { t.stop(); }); voog = null; }
+      if (video) video.srcObject = null;
+      if (voog) { annaVoogTagasi(voog, voogKaamera, kohe === true); voog = null; }
       if (video) { video.srcObject = null; video = null; konteiner.querySelector('#' + id).innerHTML = ''; }
       if (varuviis && lugeja) return lugeja.stop().catch(function () { /* juba peatatud */ });
       return Promise.resolve();
     }
 
     kaameraNupp.addEventListener('click', function () {
-      if (kaameraSees) { salvestaKaameraSoov(false); peataKaamera(); }
+      if (kaameraSees) { salvestaKaameraSoov(false); peataKaamera(true); }
       else { salvestaKaameraSoov(true); kaivitaKaamera(); }
     });
 
