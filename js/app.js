@@ -223,9 +223,9 @@
    * admin: true = näha ainult adminile.
    */
   var TEGEVUSED = [
-    { pealkiri: 'Võta laost', silt: 'VÄLJA', kirjeldus: 'Varuosa masinale või tööle', href: '#/valja', klass: 'rida-valja', ikoon: '−' },
-    { pealkiri: 'Too lattu', silt: 'SISSE', kirjeldus: 'Uus kaup või ülejääk tagasi', href: '#/sisse', klass: 'rida-sisse', ikoon: '+' },
-    { pealkiri: 'Tööriist', silt: 'VÄLJA / TAGASI', kirjeldus: 'Anna kellelegi või võta tagasi', href: '#/tooriist', klass: 'rida-tooriist', ikoon: '🔧' }
+    { pealkiri: 'Võta laost', silt: 'VÄLJA', kirjeldus: 'Varuosa masinale või tööle', href: '#/valja', klass: 'rida-valja' },
+    { pealkiri: 'Too lattu', silt: 'SISSE', kirjeldus: 'Uus kaup või ülejääk tagasi', href: '#/sisse', klass: 'rida-sisse' },
+    { pealkiri: 'Tööriist', silt: 'VÄLJA / TAGASI', kirjeldus: 'Anna kellelegi või võta tagasi', href: '#/tooriist', klass: 'rida-tooriist' }
   ];
   var MUU = [
     { pealkiri: 'Paiguta riiulile', href: '#/paiguta' },
@@ -255,22 +255,22 @@
       }).join('');
     }
     var nupud =
-      '<a class="skanni-suur" href="#/skanni"><b>📷 Skanni kood</b><span>Toode, tööriist või riiul – rakendus pakub, mida teha</span></a>' +
+      '<a class="skanni-suur" href="#/skanni"><b>Skanni kood</b><span>Toode, tööriist või riiul – rakendus pakub, mida teha</span></a>' +
       '<h2 class="avalehe-pealkiri">Mida teed?</h2>' +
       '<div class="tegevused">' + TEGEVUSED.map(function (m) {
-        return '<a class="tegevus ' + m.klass + '" href="' + m.href + '"><span class="tegevus-ikoon" aria-hidden="true">' + m.ikoon + '</span>' +
+        return '<a class="tegevus ' + m.klass + '" href="' + m.href + '">' +
           '<span class="tegevus-tekst"><b>' + esc(m.pealkiri) + ' <small>' + esc(m.silt) + '</small></b><span>' + esc(m.kirjeldus) + '</span></span>' +
-          '<span class="tegevus-nool" aria-hidden="true">›</span></a>';
+          '</a>';
       }).join('') + '</div>' +
       '<h2 class="avalehe-pealkiri">Vaata</h2>' +
       '<div class="paanid vaata">' +
-      '  <a class="paan" href="#/ladu"><b>🔍 Laoseis</b><span>Otsi, mis on laos ja kus</span>' +
-      (madal ? '<span class="paan-hoiatustekst">⚠ ' + madal + ' alla miinimumi</span>' : '') + '</a>' +
-      '  <a class="paan" href="#/valjas"><b>🧰 Väljas</b><span>' +
+      '  <a class="paan" href="#/ladu"><b>Laoseis</b><span>Otsi, mis on laos ja kus</span>' +
+      (madal ? '<span class="paan-hoiatustekst">' + madal + ' alla miinimumi</span>' : '') + '</a>' +
+      '  <a class="paan" href="#/valjas"><b>Väljas</b><span>' +
       (valjas ? valjas + (valjas === 1 ? ' tööriist' : ' tööriista') + ' välja antud' : 'Kõik tööriistad on laos') + '</span></a>' +
       '</div>' +
       '<div class="paanid paanid-vaike muu">' + vaiksed(MUU) + '</div>' +
-      (admin ? '<details class="haldus"' + (konflikte ? ' open' : '') + '><summary>⚙ Haldus' + arvumark(konflikte) + '</summary>' +
+      (admin ? '<details class="haldus"' + (konflikte ? ' open' : '') + '><summary>Haldus' + arvumark(konflikte) + '</summary>' +
         '<div class="paanid paanid-vaike">' + vaiksed(HALDUS) + '</div></details>' : '');
     // Kasutaja enda liikumised, mille server märkis konfliktiks
     var minu = (LAO.andmed && LAO.andmed.minuKonfliktid) || [];
@@ -282,7 +282,7 @@
     var nimeta = admin && LAO.andmed && LAO.andmed.tooted
       ? LAO.andmed.tooted.filter(function (t) { return !t.arhiveeritud && LAO.onNimeta(t); }).length : 0;
     if (nimeta) {
-      hoiatus += '<a class="kaart-teade info avalehe-teade" href="#/tooted/nimeta">✎ <b>' + nimeta + ' tootel' +
+      hoiatus += '<a class="kaart-teade info avalehe-teade" href="#/tooted/nimeta"><b>' + nimeta + ' tootel' +
         ' on nimi lisamata.</b> Vajuta, et nimed lisada.</a>';
     }
     sisu.innerHTML = '<section class="avaleht">' + hoiatus + nupud + '</section>';

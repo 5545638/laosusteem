@@ -62,7 +62,7 @@
   function vaadeLadu() {
     sisu.innerHTML =
       '<section class="kaart">' +
-      '  <div class="pealkirjarida"><h1>Laoseis</h1><button id="laoCsv" class="nupp" type="button">⬇ CSV (Excel)</button></div>' +
+      '  <div class="pealkirjarida"><h1>Laoseis</h1><button id="laoCsv" class="nupp" type="button">CSV (Excel)</button></div>' +
       '  <div class="tooriba">' +
       '    <input id="lOtsing" type="search" placeholder="Otsi nimetuse, koodi või kategooria järgi" value="' + esc(laoFilter.otsing) + '">' +
       LAO.filtriKast(
@@ -150,7 +150,7 @@
   function vaadeValjas() {
     sisu.innerHTML =
       '<section class="kaart">' +
-      '  <div class="pealkirjarida"><h1>Väljas olevad tööriistad</h1><button id="valjasCsv" class="nupp" type="button">⬇ CSV (Excel)</button></div>' +
+      '  <div class="pealkirjarida"><h1>Väljas olevad tööriistad</h1><button id="valjasCsv" class="nupp" type="button">CSV (Excel)</button></div>' +
       '  <div class="tooriba"><input id="vOtsing" type="search" placeholder="Otsi tööriista või inimese/objekti järgi">' +
       '  <label class="linnuke"><input id="vKoik" type="checkbox"' + (valjasKoik ? ' checked' : '') + '> Näita ka remondis ja kadunud</label></div>' +
       '  <p id="valjasArv" class="vaike"></p>' +
@@ -242,7 +242,7 @@
     var tooted = LAO.andmed.tooted.slice().sort(function (a, b) { return a.nimetus.localeCompare(b.nimetus, 'et'); });
     sisu.innerHTML =
       '<section class="kaart">' +
-      '  <div class="pealkirjarida"><h1>Ajalugu</h1><button id="ajCsv" class="nupp" type="button">⬇ CSV (Excel)</button></div>' +
+      '  <div class="pealkirjarida"><h1>Ajalugu</h1><button id="ajCsv" class="nupp" type="button">CSV (Excel)</button></div>' +
       '  <form id="ajVorm" class="tooriba">' + LAO.filtriKast(
       '    <label class="vaike">Alates<input type="date" name="alates" value="' + esc(ajaluguFilter.alates) + '"></label>' +
       '    <label class="vaike">Kuni<input type="date" name="kuni" value="' + esc(ajaluguFilter.kuni) + '"></label>' +
@@ -344,7 +344,7 @@
   function vaadeKulud() {
     sisu.innerHTML =
       '<section class="kaart">' +
-      '  <div class="pealkirjarida"><h1>Masinate kulud</h1><button id="kuluCsv" class="nupp" type="button">⬇ CSV (Excel)</button></div>' +
+      '  <div class="pealkirjarida"><h1>Masinate kulud</h1><button id="kuluCsv" class="nupp" type="button">CSV (Excel)</button></div>' +
       '  <p class="vaike">Laost VÄLJA antud varuosad masinate kaupa: kogus × toote keskmine ühikuhind väljastamise hetkel (€ km-ta). ' +
       'Hind tuleb SISSE skannimisel sisestatud hinnast.</p>' +
       '  <form id="kuluVorm" class="tooriba">' +

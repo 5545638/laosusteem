@@ -78,9 +78,9 @@
   function naitaJuhis(juhis) {
     var kiirVoimalik = reziim === 'sisse' || reziim === 'valja';
     $('#toiming').innerHTML = '<p class="juhis">' + esc(juhis || REZIIMID[reziim].vihje) + '</p>' +
-      '<div class="nupurida"><button type="button" class="nupp nupp-suur otsi-nupp" id="otsiNupp">🔍 Otsi nime järgi</button></div>' +
+      '<div class="nupurida"><button type="button" class="nupp nupp-suur otsi-nupp" id="otsiNupp">Otsi nime järgi</button></div>' +
       (kiirVoimalik ? '<label class="linnuke kiir-luliti"><input type="checkbox" id="kiirLuliti"' + (kiirSees() ? ' checked' : '') + '> ' +
-        '⚡ Kiirrežiim: iga skannimine salvestab kohe 1 tk' + (reziim === 'valja' && kiirMasin() ? ' (masin ' + esc(kiirMasin()) + ')' : '') +
+        'Kiirrežiim: iga skannimine salvestab kohe 1 tk' + (reziim === 'valja' && kiirMasin() ? ' (masin ' + esc(kiirMasin()) + ')' : '') +
         '. Vea korral vajuta „Tühista”.</label>' : '');
     $('#otsiNupp').addEventListener('click', function () { naitaOtsing(''); });
     if (kiirVoimalik) $('#kiirLuliti').addEventListener('change', function () {
@@ -228,7 +228,7 @@
     riiuliOotel = null; // skanniti midagi muud – riiulisamm jääb vahele
     if (leitud.riiul) {
       LAO.piiks('ok');
-      // SKANNI: pärast „📍 Riiul” ootab toode riiulit
+      // SKANNI: pärast „Riiul” ootab toode riiulit
       return reziim === 'paiguta' || (reziim === 'skanni' && paigutatav) ? paigutaRiiulile(leitud.riiul) : naitaRiiulit(leitud.riiul, aeg);
     }
     var t = leitud.toode;
@@ -329,7 +329,7 @@
           esc(v.kirjeldus) + '</textarea></label>'
         // Olemasoleval tootel kirjeldus kokku volditud (avaneb, kui seda muudetakse)
         : (v.t.kirjeldus ? '<div class="toote-kirjeldus">' + esc(v.t.kirjeldus) + '</div>' : '') +
-          '<details class="rohkem"' + (v.kirjeldus !== (v.t.kirjeldus || '') ? ' open' : '') + '><summary>✎ ' + (v.t.kirjeldus ? 'Muuda' : 'Lisa') + ' kirjeldus</summary>' +
+          '<details class="rohkem"' + (v.kirjeldus !== (v.t.kirjeldus || '') ? ' open' : '') + '><summary>' + (v.t.kirjeldus ? 'Muuda' : 'Lisa') + ' kirjeldus</summary>' +
           '<textarea name="kirjeldus" rows="2" placeholder="nt mõõdud, sobivus, kust tellida">' + esc(v.kirjeldus) + '</textarea></details>') +
       '<div class="ainult-kogus"' + (tooriist ? ' hidden' : '') + '><span class="sildike">Kogus</span><div class="kogus">' +
       '  <button type="button" class="kogus-nupp" data-muuda="-1" aria-label="Vähem">−</button>' +
@@ -343,8 +343,8 @@
       '  <button type="button" class="nupp nupp-suur" id="loobu">Katkesta</button>' +
       (otse
         ? '  <button type="submit" class="nupp nupp-suur nupp-sisse">✓ KINNITA SISSE</button></div>' +
-          '<button type="button" class="nupp nupp-suur" id="muuRiiul">📍 Pane teisele riiulile</button>'
-        : '  <button type="submit" class="nupp nupp-suur nupp-sisse">Edasi: riiul ➜</button></div>') +
+          '<button type="button" class="nupp nupp-suur" id="muuRiiul">Pane teisele riiulile</button>'
+        : '  <button type="submit" class="nupp nupp-suur nupp-sisse">Edasi: riiul</button></div>') +
       '</form>';
     var vorm = $('#sisseVorm');
     function kogus() { return Number(String(vorm.kogus.value).replace(',', '.')); }
@@ -402,10 +402,10 @@
     v.samm = 'riiul';
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // klaviatuur kinni, kaamera näha
     $('#toiming').innerHTML = sammuRiba(2) +
-      '<div class="kaart-teade info riiuli-samm"><div class="riiuli-samm-pealkiri">📍 Skanni riiuli silt</div>' +
+      '<div class="kaart-teade info riiuli-samm"><div class="riiuli-samm-pealkiri">Skanni riiuli silt</div>' +
       '<div class="vaike">' + esc(v.nimetus) + (v.tyyp === 'TÖÖRIIST' ? '' : ' · ' + LAO.arvTekst(v.kogus) + ' ' + (v.t ? v.t.yhik : 'tk')) + '</div>' +
       (v.riiul ? '<button type="button" class="nupp nupp-suur" id="samaRiiul">✓ Jääb riiulile ' + esc(v.riiul.kood) + '</button>'
-        : '<button type="button" class="nupp nupp-suur" id="ilmaRiiulita">Jäta vahele (ilma riiulita) ➜</button>') +
+        : '<button type="button" class="nupp nupp-suur" id="ilmaRiiulita">Jäta vahele (ilma riiulita)</button>') +
       '<details class="rohkem"><summary>Silt puudub? Vali nimekirjast</summary>' +
       '<select id="uusRiiul">' + LAO.riiuliValikud('').replace('– pole määratud –', '– vali riiul –') + '</select>' +
       '<button type="button" class="nupp" id="valiRiiul">Vali</button></details></div>' +
@@ -508,7 +508,7 @@
   function kusiRiiul(t, edasi) {
     riiuliOotel = { toode: t, edasi: edasi };
     $('#toiming').innerHTML = tooteKaart(t) +
-      '<div class="kaart-teade info"><b>📍 Nüüd skanni riiuli silt</b>' +
+      '<div class="kaart-teade info"><b>Nüüd skanni riiuli silt</b>' +
       '<select id="uusRiiul">' + LAO.riiuliValikud('').replace('– pole määratud –', '– või vali riiul –') + '</select>' +
       '<div class="nupurida suured-nupud"><button type="button" class="nupp nupp-suur" id="jataVahele">Jäta vahele</button>' +
       '<button type="button" class="nupp nupp-suur nupp-pohi" id="paigutaNupp">Lisa riiulile</button></div></div>';
@@ -555,11 +555,11 @@
       '<div class="toote-nimi">' + esc(t.nimetus) + '</div>' +
       '<div class="toote-info"><code>' + esc(t.koodid[0] ? t.koodid[0].kood : '') + '</code>' +
       (r ? ' · Riiul <b>' + esc(r.kood) + '</b>' : '') +
-      (t.koodid[0] && LAO.kiirprint ? ' <button type="button" class="nupp nupp-vaike sildi-nupp" data-silt="' + esc(t.id) + '">🖨 Silt</button>' : '') + '</div>' +
+      (t.koodid[0] && LAO.kiirprint ? ' <button type="button" class="nupp nupp-vaike sildi-nupp" data-silt="' + esc(t.id) + '">Silt</button>' : '') + '</div>' +
       '<div class="toote-seis">' + (t.tyyp === 'VARUOSA' ? 'Saldo: ' : 'Olek: ') + LAO.seisHtml(t) + '</div>' +
       '<div class="toote-kirjeldus" data-kirjeldus-tekst="' + esc(t.id) + '"' + (t.kirjeldus ? '' : ' hidden') + '>' + esc(t.kirjeldus || '') + '</div>' +
-      '<button type="button" class="nupp nupp-vaike kirjeldus-nupp" data-kirjeldus="' + esc(t.id) + '">✎ ' + (t.kirjeldus ? 'Muuda kirjeldust' : 'Lisa kirjeldus') + '</button>' +
-      (reziim === 'skanni' ? ' <button type="button" class="nupp nupp-vaike riiul-nupp" data-riiul-toode="' + esc(t.id) + '">📍 ' + (r ? 'Muuda riiulit' : 'Vali riiul') + '</button>' : '') +
+      '<button type="button" class="nupp nupp-vaike kirjeldus-nupp" data-kirjeldus="' + esc(t.id) + '">' + (t.kirjeldus ? 'Muuda kirjeldust' : 'Lisa kirjeldus') + '</button>' +
+      (reziim === 'skanni' ? ' <button type="button" class="nupp nupp-vaike riiul-nupp" data-riiul-toode="' + esc(t.id) + '">' + (r ? 'Muuda riiulit' : 'Vali riiul') + '</button>' : '') +
       komplektiInfo(t) +
       (LAO.onNimeta(t) ? '<div class="vaike">Nimi on lisamata' + (LAO.onAdmin() ? ' – <a href="#/toode/' + encodeURIComponent(t.id) + '">lisa nimi</a>' : '') + '</div>' : '') +
       (t.arhiveeritud ? '<div class="kaart-teade viga">Toode on arhiveeritud – liikumine märgitakse adminile ülevaatamiseks.</div>' : '') +
@@ -1066,7 +1066,7 @@
       (liikumine.id === null ? '' : '<div class="vaike saatmise-olek">' + (navigator.onLine ? 'Salvestatud, saadan serverisse…' : 'Salvestatud seadmesse – saadetakse, kui internetiühendus taastub.') + '</div>') +
       (API.arendus() ? '<div class="vaike ajarida">⏱ otsing ' + LAO.ajaTekst(ajad.otsing || 0) + ' · salvestus seadmesse ' + LAO.ajaTekst(ajad.salvestus || 0) +
         ' · server <span class="serveriaeg">…</span></div>' : '') + '</div>' +
-      (sildiToode && LAO.kiirprint ? '<button type="button" class="nupp nupp-vaike sildi-nupp" data-silt="' + esc(sildiToode) + '">🖨 Silt</button>' : '') +
+      (sildiToode && LAO.kiirprint ? '<button type="button" class="nupp nupp-vaike sildi-nupp" data-silt="' + esc(sildiToode) + '">Silt</button>' : '') +
       (eiTyhista ? '' : '<button class="nupp nupp-vaike" id="tyhista">Tühista</button>') +
       '</div>';
     if (eiTyhista) return;
@@ -1106,13 +1106,13 @@
     if (sa && m) sa.textContent = LAO.ajaTekst(m.ms) + (m.serveris !== null ? ' (Apps Scriptis ' + LAO.ajaTekst(m.serveris) + ')' : '');
   });
 
-  // 🖨 Silt: skannitud toote kaardil ja uue toote tulemuses (prindiaken js/sildid.js)
+  // Silt: skannitud toote kaardil ja uue toote tulemuses (prindiaken js/sildid.js)
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.sildi-nupp');
     if (b && LAO.kiirprint) LAO.kiirprint({ toode: b.dataset.silt });
   });
 
-  // ✎ Toote kirjeldus: püsiv tekst toote juures (Code.gs tooted.kirjeldus, vajab internetti)
+  // Toote kirjeldus: püsiv tekst toote juures (Code.gs tooted.kirjeldus, vajab internetti)
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.kirjeldus-nupp');
     if (!b) return;
@@ -1128,7 +1128,7 @@
           t.kirjeldus = r && r.kirjeldus !== undefined ? r.kirjeldus : v.kirjeldus.value.trim();
           var el = document.querySelector('[data-kirjeldus-tekst="' + t.id + '"]');
           if (el) { el.textContent = t.kirjeldus; el.hidden = !t.kirjeldus; }
-          b.textContent = '✎ ' + (t.kirjeldus ? 'Muuda kirjeldust' : 'Lisa kirjeldus');
+          b.textContent = '' + (t.kirjeldus ? 'Muuda kirjeldust' : 'Lisa kirjeldus');
           teade('Kirjeldus salvestatud.');
           LAO.laeAndmed().catch(function () { /* taustal */ });
         }, function (err) {
@@ -1138,7 +1138,7 @@
       });
   });
 
-  // 📍 SKANNI vaates: toode → riiul (nagu PAIGUTA)
+  // SKANNI vaates: toode → riiul (nagu PAIGUTA)
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.riiul-nupp');
     if (!b || reziim !== 'skanni') return;

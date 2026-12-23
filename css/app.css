@@ -204,7 +204,7 @@ a.nupp { display: inline-flex; align-items: center; text-decoration: none; }
 .kasitsi { display: flex; gap: 8px; }
 .kasitsi input { margin: 0; flex: 1; min-width: 0; }
 .kasitsi .nupp { min-height: 50px; padding: 0 16px; }
-.kaamera-nupp { font-size: 22px; }
+.kaamera-nupp { font-size: 15px; font-weight: 600; }
 .kaamera-nupp.aktiivne { background: #e8eef7; border-color: var(--pohi); }
 .kaamera-teade { margin: 8px 0 0; }
 .uks-skanner .kaamera-raam { max-height: 60vh; }

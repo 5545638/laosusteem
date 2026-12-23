@@ -87,7 +87,7 @@
           '<td data-silt="Tooteid" class="k-peida">' + (arv[r.id] || 0) + '</td>' +
           '<td class="tegevused k-tegevus">' +
           '<button class="nupp nupp-vaike" data-t="muuda" data-id="' + esc(r.id) + '">Muuda</button>' +
-          '<button class="nupp nupp-vaike" data-t="silt" data-id="' + esc(r.id) + '">🖨 Silt</button>' +
+          '<button class="nupp nupp-vaike" data-t="silt" data-id="' + esc(r.id) + '">Silt</button>' +
           (r.arhiveeritud ? '<button class="nupp nupp-vaike" data-t="taasta" data-id="' + esc(r.id) + '">Taasta</button>' : '') +
           '</td></tr>';
       }).join('') + '</tbody></table>';

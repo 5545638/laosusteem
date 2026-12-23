@@ -198,7 +198,7 @@
       '  <form class="kasitsi" autocomplete="off">' +
       '    <input name="kood" placeholder="' + esc(valikud.vihje || 'Skanni või sisesta kood') + '" autocapitalize="characters" enterkeyhint="go">' +
       '    <button type="submit" class="nupp nupp-pohi">OK</button>' +
-      '    <button type="button" class="nupp kaamera-nupp" title="Kaamera sisse/välja">📷</button>' +
+      '    <button type="button" class="nupp kaamera-nupp" title="Kaamera sisse/välja">Kaamera</button>' +
       '  </form>' +
       '</div>';
 

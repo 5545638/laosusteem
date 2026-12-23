@@ -258,7 +258,7 @@
       '<textarea name="kirjeldus" rows="2">' + esc(eel.kirjeldus || '') + '</textarea></label>';
     var riiul =
       '<label>Riiul<select name="riiul_id">' + LAO.riiuliValikud(eel.riiul_id || '') + '</select></label>' +
-      '<button type="button" class="nupp nupp-vaike skanni-riiul">📷 Skanni riiuli silt</button>';
+      '<button type="button" class="nupp nupp-vaike skanni-riiul">Skanni riiuli silt</button>';
     var muud =
       '<label class="ainult-varuosa">Ühik<select name="yhik">' + LAO.YHIKUD.map(function (y) {
         return '<option' + (y === (eel.yhik || 'tk') ? ' selected' : '') + '>' + y + '</option>';
@@ -313,7 +313,7 @@
       '  <p class="toote-info">' + (t.koodid[0] ? '<code>' + esc(t.koodid[0].kood) + '</code>' + (t.koodid.length > 1 ? ' <span class="vaike">+' + (t.koodid.length - 1) + '</span>' : '') : '') +
       ' · Riiul <b>' + esc((LAO.riiul(t.riiul_id) || {}).kood || '–') + '</b></p>' +
       '  <div class="nupurida nupurida-vasak">' +
-      '    <button class="nupp" id="prindiSilt"' + (t.ootel ? ' disabled title="Toode on veel serverisse saatmata"' : '') + '>🖨 Prindi silt</button>' +
+      '    <button class="nupp" id="prindiSilt"' + (t.ootel ? ' disabled title="Toode on veel serverisse saatmata"' : '') + '>Prindi silt</button>' +
       '    <a class="nupp" href="#/ajalugu/' + encodeURIComponent(t.id) + '">Ajalugu</a>' +
       '  </div>' +
       '</section>' +
@@ -351,7 +351,7 @@
             ? '<button class="nupp nupp-vaike nupp-oht" data-eemalda="' + esc(k.kood) + '">Eemalda</button>' : '') + '</td></tr>';
       }).join('') + '</tbody></table>' +
       '  <form id="koodiVorm" class="koodivorm">' +
-      '    <button type="button" id="koodSkanni" class="nupp nupp-pohi nupp-suur" style="margin-bottom:12px">📷 Skanni uus kood</button>' +
+      '    <button type="button" id="koodSkanni" class="nupp nupp-pohi nupp-suur" style="margin-bottom:12px">Skanni uus kood</button>' +
       '    <label>…või sisesta käsitsi<input name="kood" placeholder="Kood" autocapitalize="characters"></label>' +
       '    <label>Tüüp<select name="koodiTyyp"><option value="">Automaatne</option>' +
       LAO.KOODI_TYYBID.filter(function (x) { return x !== 'SISEKOOD'; }).map(function (x) { return '<option>' + x + '</option>'; }).join('') +
@@ -496,11 +496,11 @@
         : '<p class="vaike">Osi pole veel lisatud.</p>') +
       '  <form id="osaVorm" class="koodivorm" autocomplete="off">' +
       '    <label>Lisa olemasolev tööriist osaks<input name="kood" placeholder="Skanni või sisesta osa kood" autocapitalize="characters"></label>' +
-      '    <div class="nupurida"><button type="button" id="osaSkanni" class="nupp">📷 Skanni osa</button>' +
+      '    <div class="nupurida"><button type="button" id="osaSkanni" class="nupp">Skanni osa</button>' +
       '      <button type="submit" class="nupp nupp-pohi">Lisa osaks</button></div>' +
       '    <div class="nupurida nupurida-vasak"><button type="button" id="osaUus" class="nupp"' +
       (t.ootel ? ' disabled title="Tööriist on veel serverisse saatmata"' : '') + '>+ Lisa uus osa</button>' +
-      (osad.length ? '<button type="button" id="osadPrindi" class="nupp">🖨 Prindi komplekti sildid</button>' : '') + '</div>' +
+      (osad.length ? '<button type="button" id="osadPrindi" class="nupp">Prindi komplekti sildid</button>' : '') + '</div>' +
       '    <p class="vormi-viga" id="osaViga"></p>' +
       '  </form>' +
       '</section>';

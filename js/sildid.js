@@ -546,7 +546,7 @@
   function jagaUuesti(failid) {
     LAO.modaal('Pildid on valmis', '<form><p>' + failid.length + ' silti on pildina valmis.</p>' +
       '<div class="nupurida"><button type="button" class="nupp" data-sulge>Sulge</button>' +
-      '<button type="submit" class="nupp nupp-pohi">📤 Jaga</button></div></form>',
+      '<button type="submit" class="nupp nupp-pohi">Jaga</button></div></form>',
       function () { return navigator.share({ files: failid }).catch(function (e) { if (!e || e.name !== 'AbortError') throw e; }); });
   }
 
@@ -677,9 +677,9 @@
       '        <input id="sAlgus" type="number" min="1" value="1"></label>' +
       '      <label class="linnuke"><input type="checkbox" id="sSise"> Eelista sisekoodi (kui tootel on ka tootja kood)</label>' +
       '      <div class="nupurida nupurida-vasak">' +
-      '        <button class="nupp nupp-pohi nupp-suur" id="prindiNupp" type="button">🖨 Prindi</button>' +
+      '        <button class="nupp nupp-pohi nupp-suur" id="prindiNupp" type="button">Prindi</button>' +
       '        <button class="nupp" id="testNupp" type="button">Proovitrükk</button>' +
-      '        <button class="nupp" id="jagaNupp" type="button">📤 Jaga pildina</button>' +
+      '        <button class="nupp" id="jagaNupp" type="button">Jaga pildina</button>' +
       '      </div>' +
       '      <p class="vaike">Telefonis: „Jaga pildina” → printeri äpp (nt Brother iPrint&amp;Label) või „Salvesta pilt”. Iga kood tuleb üks kord, arvu määrad äpis.</p>' +
       '      <p id="sHoiatus" class="kaart-teade hoiatus" hidden></p>' +
@@ -786,7 +786,7 @@
       var pohi = leiaPohi($('#sPohi').value);
       var sildid = laiali(valitudSildid());
       $('#valitudArv').textContent = sildid.length ? 'Valitud ' + sildid.length + ' silti' : '';
-      $('#prindiNupp').textContent = '🖨 Prindi' + (sildid.length ? ' (' + sildid.length + ')' : '');
+      $('#prindiNupp').textContent = 'Prindi' + (sildid.length ? ' (' + sildid.length + ')' : '');
       var hoiatused = [];
       var naidis = sildid.length ? sildid.slice(0, MAX_EELVAADE) : [testSilt(pohi)];
       $('#sEelvaade').innerHTML = (sildid.length ? '' : '<p class="vaike">Näidis (vali sildid nimekirjast):</p>') +
@@ -942,8 +942,8 @@
       '<div class="sildid-eelvaade kiir-eelvaade"></div>' +
       '<p class="vaike kiir-paber"></p>' +
       '<div class="nupurida"><button type="button" class="nupp" data-sulge>Sulge</button>' +
-      '<button type="button" class="nupp" data-jaga>📤 Jaga pildina</button>' +
-      '<button type="submit" class="nupp nupp-pohi">🖨 Prindi</button></div></form>',
+      '<button type="button" class="nupp" data-jaga>Jaga pildina</button>' +
+      '<button type="submit" class="nupp nupp-pohi">Prindi</button></div></form>',
       function (v) {
         prindi(laiali(sildid().map(function (s) { return { silt: s, kogus: v.kogus.value }; })), leiaPohi(v.pohi.value), v.algus.value);
         return Promise.resolve();
