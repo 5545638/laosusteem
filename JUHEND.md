@@ -49,7 +49,7 @@ Lehti (Tooted, Kasutajad jne) ei pea käsitsi looma, sest skript loob need sammu
 ## 3. API juurutamine (avaldamine veebirakendusena)
 
 1. Vajuta Apps Scripti redaktoris paremal üleval **Juuruta → Uus juurutus**.
-2. Kliki ratta ikoonil (⚙) sõna „Valige tüüp” kõrval ja vali **Veebirakendus**.
+2. Kliki ratta ikoonil () sõna „Valige tüüp” kõrval ja vali **Veebirakendus**.
 3. Täida väljad:
    - **Kirjeldus:** `Laosüsteem`
    - **Käivita kasutajana:** **Mina** (sinu e-post)
@@ -67,7 +67,7 @@ Kui kleebid hiljem uue `Code.gs` versiooni (järgmised etapid), siis **ära tee 
 
 1. Kleebi uus kood ja salvesta.
 2. Vali **Juuruta → Halda juurutusi**.
-3. Vali olemasolev juurutus ja vajuta pliiatsit (✎ Muuda).
+3. Vali olemasolev juurutus ja vajuta pliiatsit (Muuda).
 4. Vali **Versioon:** **Uus versioon** ja vajuta **Juuruta**.
 
 Aadress jääb samaks.
@@ -121,7 +121,7 @@ Salvesta fail. Seda saab teha ka hiljem otse GitHubis (vt 4.4).
 3. Vali **Branch** alt `main` ja kaust `/ (root)`, siis vajuta **Save**.
 4. Oota 1–2 minutit ja värskenda lehte. Üles ilmub teade „Your site is live at **https://<kasutajanimi>.github.io/laosusteem/**”.
 
-Kui pead `config.js` faili hiljem muutma, ava GitHubis `js/config.js`, vajuta pliiatsit (✎), muuda ja vajuta **Commit changes**. Leht uueneb umbes minutiga.
+Kui pead `config.js` faili hiljem muutma, ava GitHubis `js/config.js`, vajuta pliiatsit (), muuda ja vajuta **Commit changes**. Leht uueneb umbes minutiga.
 
 > **Soovitus:** kui annad mulle repole ligipääsu, saan järgmiste etappide muudatused otse sinna panna ja sa ei pea faile käsitsi üles laadima.
 
@@ -157,21 +157,30 @@ Kui avad esimest korda SKANNI, SISSE, VÄLJA või TÖÖRIISTA vaate, küsib brau
 - **Kui vajutasid kogemata „Keela”:**
   - **Android Chrome:** puuduta aadressiriba vasakus servas olevat ikooni → **Õigused** → **Kaamera** → **Luba**.
   - **iPhone Safari:** ava **Seaded → Safari → Kaamera** ja vali **Küsi** või **Luba**.
-- Kaamera lülitatakse sisse ja välja nupuga 📷 skannimisvälja kõrval. Valik jääb seadmesse meelde: telefonis on kaamera vaikimisi sees, arvutis väljas.
+- Kaamera lülitatakse sisse ja välja nupuga **Kaamera** skannimisvälja kõrval. Valik jääb seadmesse meelde: telefonis on kaamera vaikimisi sees, arvutis väljas.
 - Arvutis töötab USB-vöötkoodiskanner ilma seadistamata. Ava SISSE või VÄLJA, vaata, et kursor oleks skannimisväljas, ja skanni. Skanner vajutab ise Enterit.
+
+### Avaleht
+
+- Üleval suur nupp **Skanni kood** – sobib kõigeks.
+- **Mida teed?** – kolm igapäevast tegevust: **Võta laost** (= VÄLJA, varuosa masinale või tööle), **Too lattu** (= SISSE, uus kaup või ülejääk tagasi) ja **Tööriist** (anna välja / võta tagasi).
+- **Vaata** – **Laoseis** (otsing, saldod; näitab, mitu toodet on alla miinimumi) ja **Väljas** (kellel on tööriistad).
+- All väikesed nupud: **Paiguta riiulile**, **Ajalugu**, **Seaded**. Adminil on lisaks kokkuvolditud **Haldus** (tooted, riiulid, sildid, masinate kulud, kasutajad, konfliktid). Lahendamata konfliktide korral on Haldus kohe lahti ja arv näha.
+- **Laoseis** telefonis: üks rida toote kohta (nimi ja saldo, all kood, kategooria, riiul, miinimum). Filtrid on nupu **Filtrid** all. Laotöötaja vajutus reale avab sama kaardi nagu skannimine (VÄLJA/SISSE või tööriista andmine/tagastus), admin näeb tootekaarti.
 
 ### Skannimise vaated
 
-- **📷 SKANNI (avalehe ülemine nupp):** skanni ükskõik mida – rakendus pakub ise tegevuse. Varuosal on nupud **− VÄLJA** ja **+ SISSE**, tööriistal **ANNA VÄLJA** või **TAGASTA LATTU**, riiulil näidatakse selle tooteid. Režiimi pole vaja enne valida.
+- **SKANNI (avalehe ülemine nupp):** skanni ükskõik mida – rakendus pakub ise tegevuse. Varuosal on nupud **− VÄLJA** ja **+ SISSE**, tööriistal **ANNA VÄLJA** või **TAGASTA LATTU**, riiulil näidatakse selle tooteid. Režiimi pole vaja enne valida.
 - **Tööriista väljaandmine:** viimati kasutatud saajad on suurte nuppudena – vajutus nimele annab tööriista kohe välja.
-- **⚡ Kiirrežiim (SISSE ja VÄLJA vaates, linnuke juhise all):** iga skannimine salvestab kohe koguse 1 ilma vormita (VÄLJA puhul viimati valitud masinale). Sama toodet uuesti skannides lisandub veel 1. Vale skannimise korral vajuta **Tühista**. Kui VÄLJA viiks saldo negatiivseks, avaneb tavaline vorm.
-- **🖨 Silt:** skannitud toote kaardil ja uue toote tulemuses – avab kohe prindiakna.
-- **SISSE ühe voona:** skanni toode → **1. Andmed** (uuel tootel nimi, kirjeldus, kogus; olemasoleval kogus ja vajadusel kirjeldus) → **Edasi: riiul** → **2. Riiul**: kaamera ootab riiuli silti (olemasoleval tootel ka „✓ Jääb riiulile …”) → **3. Kinnita**: kokkuvõte → **✓ KINNITA**. Uus toode luuakse kohe koos riiuli ja kirjeldusega. SKANNI vaates läbib uus kood sama voo. Kiirrežiimis (⚡) jääb voog vahele.
-- **Uus toode VÄLJA ja TÖÖRIIST vaates:** sisesta nimi → **Salvesta** → rakendus palub kohe **skannida riiuli sildi** (või vali riiul nimekirjast / **Jäta vahele**) → edasi kogus või tööriista väljaandmine. Olemasolevale tootele saab SKANNI vaates riiuli määrata nupuga **📍 Vali riiul**.
-- **Toote kirjeldus:** skannitud toote kaardil **✎ Lisa kirjeldus / Muuda kirjeldust** – püsiv tekst toote juures (nt mõõdud, sobivus, kust tellida), näha iga skannimise ajal. Uue toote vormis on väli „Kirjeldus”. Salvestamiseks on vaja internetti. Märkus SISSE/VÄLJA vormis kehtib ainult selle ühe liikumise kohta.
+- **Kiirrežiim (SISSE ja VÄLJA vaates, linnuke juhise all):** iga skannimine salvestab kohe koguse 1 ilma vormita (VÄLJA puhul viimati valitud masinale). Sama toodet uuesti skannides lisandub veel 1. Vale skannimise korral vajuta **Tühista**. Kui VÄLJA viiks saldo negatiivseks, avaneb tavaline vorm.
+- **Silt:** skannitud toote kaardil ja uue toote tulemuses – avab kohe prindiakna.
+- **SISSE olemasoleva tootega, millel on riiul:** skanni → vajadusel muuda kogust → **✓ KINNITA SISSE** (riiul jääb samaks). Teisele riiulile panemiseks vajuta **Pane teisele riiulile**.
+- **SISSE uue tootega (või tootega ilma riiulita):** skanni toode → **1. Andmed** (uuel tootel nimi, kirjeldus, kogus; olemasoleval kogus, kirjeldus nupu **Lisa kirjeldus** all) → **Edasi: riiul** → **2. Riiul**: kaamera ootab riiuli silti (olemasoleval tootel ka „✓ Jääb riiulile …”) → **3. Kinnita**: kokkuvõte → **✓ KINNITA**. Uus toode luuakse kohe koos riiuli ja kirjeldusega. SKANNI vaates läbib uus kood sama voo. Kiirrežiimis () jääb voog vahele.
+- **Uus toode VÄLJA ja TÖÖRIIST vaates:** sisesta nimi → **Salvesta** → rakendus palub kohe **skannida riiuli sildi** (või vali riiul nimekirjast / **Jäta vahele**) → edasi kogus või tööriista väljaandmine. Olemasolevale tootele saab SKANNI vaates riiuli määrata nupuga **Vali riiul**.
+- **Toote kirjeldus:** skannitud toote kaardil **Lisa kirjeldus / Muuda kirjeldust** – püsiv tekst toote juures (nt mõõdud, sobivus, kust tellida), näha iga skannimise ajal. Uue toote vormis on väli „Kirjeldus”. Salvestamiseks on vaja internetti. Märkus SISSE/VÄLJA vormis kehtib ainult selle ühe liikumise kohta.
 - **Tagastus ilma skannimata:** avalehel **VÄLJAS** → **Tagasta** → **Kinnita tagastus**.
 - **Väljalogimine:** ülaribal oma nimele vajutades avanevad SEADED, seal on **Logi välja**.
-- **Ilma skannimata:** SISSE, VÄLJA, TÖÖRIIST ja PAIGUTA vaates vajuta **🔍 Otsi nime järgi** ja kirjuta osa nimest, koodist, kategooriast või riiulist (nt „filter hf”). Vali toode nimekirjast ja edasi on sama vorm nagu skannimisel. TÖÖRIIST vaates leiab tööriista ka selle järgi, kellel see väljas on. Kui kirjutad nime otse skannimisvälja, näidatakse samuti otsingu tulemusi.
+- **Ilma skannimata:** SISSE, VÄLJA, TÖÖRIIST ja PAIGUTA vaates vajuta **Otsi nime järgi** ja kirjuta osa nimest, koodist, kategooriast või riiulist (nt „filter hf”). Vali toode nimekirjast ja edasi on sama vorm nagu skannimisel. TÖÖRIIST vaates leiab tööriista ka selle järgi, kellel see väljas on. Kui kirjutad nime otse skannimisvälja, näidatakse samuti otsingu tulemusi.
 
 ## 6c. Töö ilma internetita
 
@@ -208,7 +217,7 @@ Kaamera luba küsitakse avakuvalt avatud rakenduses uuesti üks kord.
 
 ## 8. Sildiprinteri seadistamine brauseris
 
-Sildid prinditakse otse brauserist (**SILDID** või tootekaardil **🖨 Prindi silt**). Eraldi programmi pole vaja, piisab printeri tavalisest draiverist. Sildi suurus on sildipõhjas, ja rakendus annab brauserile täpselt sildi suuruse lehe.
+Sildid prinditakse otse brauserist (**SILDID** või tootekaardil **Prindi silt**). Eraldi programmi pole vaja, piisab printeri tavalisest draiverist. Sildi suurus on sildipõhjas, ja rakendus annab brauserile täpselt sildi suuruse lehe.
 
 **Vaikimisi sildipõhjad:**
 
@@ -247,7 +256,7 @@ Kui sinu rull või leht on teise suurusega, vali sarnane põhi → **Muuda / sal
 2. Vali põhi **P-touch lint 24 mm** (või 12 / 18 mm) ja vajuta **Testprint**. Brauseri aknas: veerised **Puuduvad**, skaala **100%**. Paberi suurus peab olema sama, mis lindil (nt 24 mm × 72 mm).
 3. Kui silt tuleb lindile risti, kärbitult või väga väikesena, vali põhi → **Muuda / salvesta oma põhjana** → linnuta **Prindi 90° pööratult** → salvesta ja proovi uuesti.
 4. Lindi servadele printpea ei ulatu: 24 mm lindil prinditakse ~18 mm, 18 mm lindil ~14 mm ja 12 mm lindil ~9 mm kõrgune ala. Kui sisu lõikub üles- või allapoolt, suurenda oma põhjas **Üla/alaveeris**. Sildi pikkust muudad väljal **Laius**.
-5. **iPhone'ist:** AirPrint ei oska lindi suurust valida, seega kasuta nuppu **📤 Jaga pildina** (SILDID-vaates või toote/riiuli „Prindi silt” aknas). Telefon teeb sildist pildi ja avab jagamismenüü: vali **iPrint&Label** (Brotheri äpp) või **Salvesta pilt** ning prindi pilt äpist (äpis vali lindi laius ja koopiate arv). Mitme lindisildi korral küsib rakendus: **Üks riba** (kõik valitud sildid koos kogustega ühe pika pildina, kuni 20 silti pildis, igal sildil mõlemas otsas põhja **Veeris** ehk 10 mm; printer jätab tühja algusosa ~2,5 cm ainult korra, sildid lõikad kriipsude kohalt kääridega lahti) või **Eraldi sildid** (printer lõikab iga sildi ise, aga AirPrint jätab iga sildi ette ~2,5 cm tühja linti). Arvutist Brotheri draiveriga printides lõikab printer iga sildi ise ja tühi algus on ainult töö alguses. Teistel põhjadel tuleb iga kood eraldi pildina üks kord.
+5. **iPhone'ist:** AirPrint ei oska lindi suurust valida, seega kasuta nuppu **Jaga pildina** (SILDID-vaates või toote/riiuli „Prindi silt” aknas). Telefon teeb sildist pildi ja avab jagamismenüü: vali **iPrint&Label** (Brotheri äpp) või **Salvesta pilt** ning prindi pilt äpist (äpis vali lindi laius ja koopiate arv). Mitme lindisildi korral küsib rakendus: **Üks riba** (kõik valitud sildid koos kogustega ühe pika pildina, kuni 20 silti pildis, igal sildil mõlemas otsas põhja **Veeris** ehk 10 mm; printer jätab tühja algusosa ~2,5 cm ainult korra, sildid lõikad kriipsude kohalt kääridega lahti) või **Eraldi sildid** (printer lõikab iga sildi ise, aga AirPrint jätab iga sildi ette ~2,5 cm tühja linti). Arvutist Brotheri draiveriga printides lõikab printer iga sildi ise ja tühi algus on ainult töö alguses. Teistel põhjadel tuleb iga kood eraldi pildina üks kord.
 6. Kui lülitad põhjas vöötkoodi sisse, on selle joon lindipõhjades 0,282 mm (2 printeri punkti), nii et kood tuleb terav. Väga pikk kood ei mahu sellisena ära ja surutakse sildi laiuseks.
 
 **Lindisildi pikkus:** P-touchi lindipõhjadel arvutatakse pikkus iga sildi sisu järgi, otstesse jääb 10 mm (põhjas väli **Veeris**). Silt on kõige rohkem 50 mm pikk (väli **Max pikkus**): kui sisu ei mahu, jäävad otsad lühemaks (vähemalt 2 mm) ja kood kirjutatakse väiksemalt. QR ja riiulikood on kogu prinditava kõrgusega (24 mm lindil ~18 mm). Printimisel on sildid alati täpselt **Max pikkus** pikad (50 mm, lühem sisu keskel), nii et Macis piisab ühest paberisuurusest iga lindi laiuse kohta: **50 × 24**, **50 × 18** ja **50 × 12 mm**. Rakendus näitab eelvaate all, millise paberisuurusega printida (nt **24 × 50 mm**) – Macis tee see kord kohandatud suuruseks (Prindi süsteemidialoogi abil → Paper Size → Manage Custom Sizes, veerised 0). „Jaga pildina” teeb pildi alati õige pikkusega. Lindisildi pilt on püsti (90° pööratud), sest iPrint&Label paneb pildi laiuse üle lindi – äpis prindituna tuleb silt lindile õigetpidi.
@@ -262,7 +271,7 @@ Kui sinu rull või leht on teise suurusega, vali sarnane põhi → **Muuda / sal
 
 Masinakulude rakendus (arvutis) saadab laosüsteemi arvetelt lattu võetud kaubad ja masinate nimekirja ning loeb laost väljastused masinatele, et arvestada need masina kuluks.
 
-1. **Uuenda Apps Scripti kood:** kleebi uus `apps-script/Code.gs` ja tee **Juuruta → Halda juurutusi → ✎ Muuda → Uus versioon → Juuruta** (vt „Hiljem: koodi uuendamine“). Aadress jääb samaks. Lehte **Masinad** pole vaja ise luua – see tekib esimesel masinate saatmisel.
+1. **Uuenda Apps Scripti kood:** kleebi uus `apps-script/Code.gs` ja tee **Juuruta → Halda juurutusi → Muuda → Uus versioon → Juuruta** (vt „Hiljem: koodi uuendamine“). Aadress jääb samaks. Lehte **Masinad** pole vaja ise luua – see tekib esimesel masinate saatmisel.
 2. **Masinakuludes:** ava vasakult **Ladu**, kontrolli laosüsteemi aadressi (sama, mis `js/config.js` failis), kirjuta admin-kasutaja nimi ja vajuta **Logi sisse** (küsitakse PIN-i).
 3. Vajuta **Sünkroniseeri laoga**. Masinad jõuavad laosüsteemi ja telefoni VÄLJA-vormi tekib valik **Masin**.
 4. Telefonis: **VÄLJA** → skanni toode → vali **Masin** → kinnita. Viimati valitud masin jääb telefoni meelde. Masinata väljastus läheb Masinakuludes üldkuluks.

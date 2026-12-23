@@ -204,7 +204,7 @@ a.nupp { display: inline-flex; align-items: center; text-decoration: none; }
 .kasitsi { display: flex; gap: 8px; }
 .kasitsi input { margin: 0; flex: 1; min-width: 0; }
 .kasitsi .nupp { min-height: 50px; padding: 0 16px; }
-.kaamera-nupp { font-size: 22px; }
+.kaamera-nupp { font-size: 15px; font-weight: 600; }
 .kaamera-nupp.aktiivne { background: #e8eef7; border-color: var(--pohi); }
 .kaamera-teade { margin: 8px 0 0; }
 .uks-skanner .kaamera-raam { max-height: 60vh; }
@@ -398,3 +398,83 @@ textarea { resize: vertical; line-height: 1.35; }
 .uus-kood-rida { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 /* ← Tagasi riiulile / otsingusse: toode avati nimekirjast */
 .toote-kaart .tagasi-nimekirja { display: block; margin: 0 0 8px; }
+
+/* ---------- Avaleht v45: SKANNI + „Mida teed?” + „Vaata” ---------- */
+.skanni-suur { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 96px; padding: 16px; border-radius: var(--raadius); background: var(--pohi); color: #fff; text-decoration: none; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.skanni-suur b { font-size: 26px; }
+.skanni-suur span { font-size: 15px; color: rgba(255,255,255,.85); }
+.skanni-suur:active, .tegevus:active { transform: scale(.98); }
+.avalehe-pealkiri { font-size: 15px; font-weight: 700; color: var(--hall); text-transform: uppercase; letter-spacing: .04em; margin: 20px 2px 8px; }
+.tegevused { display: grid; gap: 10px; }
+@media (min-width: 700px) { .tegevused { grid-template-columns: repeat(3, 1fr); } }
+.tegevus { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 14px; background: var(--kaart); border-radius: var(--raadius); box-shadow: 0 1px 3px rgba(0,0,0,.1); text-decoration: none; color: var(--tekst); border-left: 6px solid var(--pohi); }
+.tegevus-ikoon { flex: 0 0 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: #fff; background: var(--pohi); }
+.tegevus-tekst { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tegevus-tekst b { font-size: 21px; }
+.tegevus-tekst b small { font-size: 12px; font-weight: 700; color: var(--hall); letter-spacing: .04em; margin-left: 4px; }
+.tegevus-tekst > span { font-size: 15px; color: var(--hall); }
+.tegevus-nool { font-size: 30px; color: var(--hall); line-height: 1; }
+.rida-valja { border-left-color: var(--valja); } .rida-valja .tegevus-ikoon { background: var(--valja); }
+.rida-sisse { border-left-color: var(--sisse); } .rida-sisse .tegevus-ikoon { background: var(--sisse); }
+.rida-tooriist { border-left-color: var(--tooriist); } .rida-tooriist .tegevus-ikoon { background: var(--tooriist); }
+.vaata .paan { min-height: 84px; }
+.vaata .paan b { font-size: 19px; }
+.avaleht .muu { margin-top: 20px; }
+.haldus { margin-top: 12px; }
+.haldus summary { cursor: pointer; font-weight: 700; color: var(--pohi); padding: 12px 2px; font-size: 17px; }
+.paan .arvumark { color: #fff; font-size: 14px; }
+.paan .paan-hoiatustekst { color: var(--hoiatus); font-weight: 600; }
+
+/* ---------- Kompaktsed nimekirjad telefonis (v45) ----------
+   Rida: nimi + saldo üleval, väikselt kood, riiul, kategooria jm all. Lahtrite klassid:
+   k-nimi, k-seis (paremal), k-alam (teine rida, väike), k-peida (telefonis peidus), k-tegevus (nupud). */
+@media (max-width: 699px) {
+  .tabel-kompakt tr { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; row-gap: 2px; padding: 10px 12px; margin-bottom: 6px; }
+  .tabel-kompakt td { display: block; padding: 0; }
+  .tabel-kompakt td[data-silt]::before { content: none; }
+  .tabel-kompakt td[data-eesliide]:not(:empty)::before { content: attr(data-eesliide); }
+  .tabel-kompakt .k-nimi { order: 1; flex: 1 1 0; min-width: 0; font-size: 17px; }
+  .tabel-kompakt .k-seis { order: 2; margin-left: auto; text-align: right; max-width: 48%; font-size: 17px; }
+  .tabel-kompakt tr.rida-madal { background: var(--hoiatus-taust); }
+  .tabel-kompakt tr.rida-madal td { background: none; }
+  .tabel-kompakt tr::after { content: ''; order: 2; flex-basis: 100%; height: 0; }
+  .tabel-kompakt .k-alam { order: 3; font-size: 14px; color: var(--hall); }
+  .tabel-kompakt .k-alam code { font-size: 13px; }
+  .tabel-kompakt .k-peida { display: none; }
+  .tabel-kompakt .k-tegevus { order: 3; margin-left: auto; display: flex; gap: 6px; flex-wrap: nowrap; }
+  .tabel-kompakt .k-tegevus .nupp { margin: 0; }
+}
+/* Filtrid kokku volditud */
+.filtrid { width: 100%; }
+.filtrid summary { cursor: pointer; font-weight: 600; color: var(--pohi); padding: 8px 0; }
+.filtrid .filtrite-arv { color: var(--hoiatus); font-weight: 600; }
+.filtrid-sisu { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filtrid-sisu select { flex: 1 1 180px; }
+@media (min-width: 700px) { .k-ainult-telefon { display: none; } }
+.modaal-oht { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--joon); }
+@media (max-width: 699px) {
+  .tabel-kompakt .k-ees { order: 1; flex: none; font-size: 14px; }
+  .tabel-kompakt .k-lai:not(:empty) { order: 4; flex-basis: 100%; }
+  .tabel-kompakt .k-tegevus .nupp { min-height: 40px; }
+}
+.aj-tyyp { font-size: 13px; letter-spacing: .02em; }
+.aj-sisse { color: var(--sisse); } .aj-välja { color: var(--valja); } .aj-välja_antud { color: var(--valja); } .aj-tagastatud { color: var(--sisse); }
+/* SILDID telefonis: vahelehed 2×2 (sõna ei murdu), nimekiri ilma sisemise kerimiseta */
+@media (max-width: 699px) {
+  .segment-4 { display: grid; grid-template-columns: 1fr 1fr; }
+  .segment-4 span { overflow-wrap: normal; }
+  .sildid-nimekiri { max-height: none; overflow: visible; border: 0; }
+  .sildid-nimekiri .tabel-kompakt tr { align-items: center; }
+  .sildid-nimekiri td.arv input { width: 64px; min-height: 40px; padding: 6px 8px; }
+}
+/* SEADED: jaotiste vahe */
+.seaded h2 { margin: 24px 0 8px; font-size: 19px; }
+.seaded > h2:first-of-type { margin-top: 8px; }
+.seaded .tehniline { margin-top: 24px; }
+/* Tootekaart: kokkuvolditud jaotis (nt inventuur) */
+details.kokkuvolditud > summary { cursor: pointer; list-style: none; }
+details.kokkuvolditud > summary::-webkit-details-marker { display: none; }
+details.kokkuvolditud > summary h2 { display: inline; margin: 0; }
+details.kokkuvolditud > summary::before { content: '▸ '; color: var(--pohi); font-weight: 700; }
+details.kokkuvolditud[open] > summary::before { content: '▾ '; }
+details.kokkuvolditud[open] > summary { margin-bottom: 10px; }

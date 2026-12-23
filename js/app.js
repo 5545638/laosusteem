@@ -218,42 +218,60 @@
   // -------------------------------------------------------------------------
 
   /**
-   * Menüü kirjed. grupp: 'pohi' = suured tegevusnupud üleval, 'ylevaade' = keskmised,
-   * 'muu' = väikesed nupud all. admin: true = näha ainult adminile.
+   * Avalehe ülesehitus (v45): üks suur SKANNI nupp, kolm igapäevast tegevust
+   * selgete sõnadega, kaks vaatamise nuppu ja muu (ajalugu, seaded, haldus) all.
+   * admin: true = näha ainult adminile.
    */
-  var MENYY = [
-    { pealkiri: '📷 SKANNI', kirjeldus: 'Skanni ükskõik mida – rakendus pakub tegevuse', href: '#/skanni', grupp: 'suur' },
-    { pealkiri: 'SISSE', kirjeldus: 'Kauba vastuvõtt', href: '#/sisse', grupp: 'pohi', klass: 'paan-sisse' },
-    { pealkiri: 'VÄLJA', kirjeldus: 'Kauba väljastamine', href: '#/valja', grupp: 'pohi', klass: 'paan-valja' },
-    { pealkiri: 'TÖÖRIIST', kirjeldus: 'Välja / tagasi', href: '#/tooriist', grupp: 'pohi', klass: 'paan-tooriist' },
-    { pealkiri: 'PAIGUTA', kirjeldus: 'Toode → riiul', href: '#/paiguta', grupp: 'pohi', klass: 'paan-paiguta' },
-    { pealkiri: 'LADU', kirjeldus: 'Saldod ja otsing', href: '#/ladu', grupp: 'ylevaade' },
-    { pealkiri: 'VÄLJAS', kirjeldus: 'Tööriistad väljas', href: '#/valjas', grupp: 'ylevaade' },
-    { pealkiri: 'Ajalugu', href: '#/ajalugu', grupp: 'muu' },
-    { pealkiri: 'Masinate kulud', href: '#/kulud', grupp: 'muu', admin: true },
-    { pealkiri: 'Tooted', href: '#/tooted', grupp: 'muu', admin: true },
-    { pealkiri: 'Riiulid', href: '#/riiulid', grupp: 'muu', admin: true },
-    { pealkiri: 'Sildid', href: '#/sildid', grupp: 'muu', admin: true },
-    { pealkiri: 'Kasutajad', href: '#/kasutajad', grupp: 'muu', admin: true },
-    { pealkiri: 'Konfliktid', href: '#/konfliktid', grupp: 'muu', admin: true },
-    { pealkiri: 'Seaded', href: '#/seaded', grupp: 'muu' }
+  var TEGEVUSED = [
+    { pealkiri: 'Võta laost', silt: 'VÄLJA', kirjeldus: 'Varuosa masinale või tööle', href: '#/valja', klass: 'rida-valja' },
+    { pealkiri: 'Too lattu', silt: 'SISSE', kirjeldus: 'Uus kaup või ülejääk tagasi', href: '#/sisse', klass: 'rida-sisse' },
+    { pealkiri: 'Tööriist', silt: 'VÄLJA / TAGASI', kirjeldus: 'Anna kellelegi või võta tagasi', href: '#/tooriist', klass: 'rida-tooriist' }
+  ];
+  var MUU = [
+    { pealkiri: 'Paiguta riiulile', href: '#/paiguta' },
+    { pealkiri: 'Ajalugu', href: '#/ajalugu' },
+    { pealkiri: 'Seaded', href: '#/seaded' }
+  ];
+  var HALDUS = [
+    { pealkiri: 'Tooted', href: '#/tooted' },
+    { pealkiri: 'Riiulid', href: '#/riiulid' },
+    { pealkiri: 'Sildid', href: '#/sildid' },
+    { pealkiri: 'Masinate kulud', href: '#/kulud' },
+    { pealkiri: 'Kasutajad', href: '#/kasutajad' },
+    { pealkiri: 'Konfliktid', href: '#/konfliktid' }
   ];
 
   function vaadeAvaleht(param, varske) {
     var admin = onAdmin();
-    function paanid(grupp) {
-      return MENYY.filter(function (m) { return m.grupp === grupp && (!m.admin || admin); }).map(function (m) {
-        // Konfliktide nupul lahendamata konfliktide arv
-        var arv = m.href === '#/konfliktid' && LAO.andmed && LAO.andmed.konfliktideArv
-          ? ' <span class="arvumark">' + LAO.andmed.konfliktideArv + '</span>' : '';
-        return '<a class="paan ' + (m.klass || '') + (arv ? ' paan-hoiatus' : '') + '" href="' + m.href + '"><b>' + esc(m.pealkiri) + arv + '</b>' +
-          (m.kirjeldus ? '<span>' + esc(m.kirjeldus) + '</span>' : '') + '</a>';
+    var konflikte = (admin && LAO.andmed && LAO.andmed.konfliktideArv) || 0;
+    var tooted = (LAO.andmed && LAO.andmed.tooted) || [];
+    var valjas = tooted.filter(function (t) { return !t.arhiveeritud && t.tyyp === 'TÖÖRIIST' && t.olek === 'VÄLJA ANTUD'; }).length;
+    var madal = LAO.allMiinimumi ? tooted.filter(function (t) { return !t.arhiveeritud && LAO.allMiinimumi(t); }).length : 0;
+    function arvumark(n) { return n ? ' <span class="arvumark">' + n + '</span>' : ''; }
+    function vaiksed(list) {
+      return list.map(function (m) {
+        var arv = m.href === '#/konfliktid' ? konflikte : 0;
+        return '<a class="paan' + (arv ? ' paan-hoiatus' : '') + '" href="' + m.href + '"><b>' + esc(m.pealkiri) + arvumark(arv) + '</b></a>';
       }).join('');
     }
-    var nupud = '<div class="paanid paanid-suur">' + paanid('suur') + '</div>' +
-      '<div class="paanid">' + paanid('pohi') + '</div>' +
-      '<div class="paanid">' + paanid('ylevaade') + '</div>' +
-      '<div class="paanid paanid-vaike">' + paanid('muu') + '</div>';
+    var nupud =
+      '<a class="skanni-suur" href="#/skanni"><b>Skanni kood</b><span>Toode, tööriist või riiul – rakendus pakub, mida teha</span></a>' +
+      '<h2 class="avalehe-pealkiri">Mida teed?</h2>' +
+      '<div class="tegevused">' + TEGEVUSED.map(function (m) {
+        return '<a class="tegevus ' + m.klass + '" href="' + m.href + '">' +
+          '<span class="tegevus-tekst"><b>' + esc(m.pealkiri) + ' <small>' + esc(m.silt) + '</small></b><span>' + esc(m.kirjeldus) + '</span></span>' +
+          '</a>';
+      }).join('') + '</div>' +
+      '<h2 class="avalehe-pealkiri">Vaata</h2>' +
+      '<div class="paanid vaata">' +
+      '  <a class="paan" href="#/ladu"><b>Laoseis</b><span>Otsi, mis on laos ja kus</span>' +
+      (madal ? '<span class="paan-hoiatustekst">' + madal + ' alla miinimumi</span>' : '') + '</a>' +
+      '  <a class="paan" href="#/valjas"><b>Väljas</b><span>' +
+      (valjas ? valjas + (valjas === 1 ? ' tööriist' : ' tööriista') + ' välja antud' : 'Kõik tööriistad on laos') + '</span></a>' +
+      '</div>' +
+      '<div class="paanid paanid-vaike muu">' + vaiksed(MUU) + '</div>' +
+      (admin ? '<details class="haldus"' + (konflikte ? ' open' : '') + '><summary>Haldus' + arvumark(konflikte) + '</summary>' +
+        '<div class="paanid paanid-vaike">' + vaiksed(HALDUS) + '</div></details>' : '');
     // Kasutaja enda liikumised, mille server märkis konfliktiks
     var minu = (LAO.andmed && LAO.andmed.minuKonfliktid) || [];
     var hoiatus = minu.length
@@ -264,16 +282,22 @@
     var nimeta = admin && LAO.andmed && LAO.andmed.tooted
       ? LAO.andmed.tooted.filter(function (t) { return !t.arhiveeritud && LAO.onNimeta(t); }).length : 0;
     if (nimeta) {
-      hoiatus += '<a class="kaart-teade info avalehe-teade" href="#/tooted/nimeta">✎ <b>' + nimeta + ' tootel' +
+      hoiatus += '<a class="kaart-teade info avalehe-teade" href="#/tooted/nimeta"><b>' + nimeta + ' tootel' +
         ' on nimi lisamata.</b> Vajuta, et nimed lisada.</a>';
     }
     sisu.innerHTML = '<section class="avaleht">' + hoiatus + nupud + '</section>';
     // Värskenda andmed (ja konfliktide arvud) taustal; muutuse korral joonista uuesti
     if (!varske && navigator.onLine && LAO.laeAndmed) {
-      var enne = minu.length + '/' + LAO.andmed.konfliktideArv;
+      // Joonista uuesti, kui muutusid konfliktid, väljas olevad tööriistad või alla miinimumi tooted
+      var kokkuvote = function (d) {
+        var tt = d.tooted || [];
+        return (d.minuKonfliktid || []).length + '/' + d.konfliktideArv + '/' +
+          tt.filter(function (t) { return t.olek === 'VÄLJA ANTUD'; }).length + '/' +
+          (LAO.allMiinimumi ? tt.filter(function (t) { return !t.arhiveeritud && LAO.allMiinimumi(t); }).length : 0);
+      };
+      var enne = kokkuvote(LAO.andmed);
       LAO.laeAndmed().then(function (d) {
-        var nyyd = (d.minuKonfliktid || []).length + '/' + d.konfliktideArv;
-        if (nyyd !== enne && /avaleht/.test(location.hash)) vaadeAvaleht(null, true);
+        if (kokkuvote(LAO.andmed) !== enne && /avaleht/.test(location.hash)) vaadeAvaleht(null, true);
       }).catch(function () { /* võrguta jääb seadmes olev */ });
     }
   }
@@ -404,14 +428,15 @@
   // VAADE: SEADED
   // -------------------------------------------------------------------------
 
-  var RAKENDUSE_VERSIOON = 'v44'; // sama number mis ?v= failis index.html
+  var RAKENDUSE_VERSIOON = 'v45'; // sama number mis ?v= failis index.html
 
   function vaadeSeaded() {
     var configUrl = (window.LAO_CONFIG && window.LAO_CONFIG.API_URL) || '';
     var kaamera = LAO.valitudKaamera();
-    sisu.innerHTML =
-      '<section class="kaart kitsas">' +
-      '  <h1>Seaded</h1>' +
+    var seanss = API.seanss();
+    // Järjekord (v45): kasutaja → kaamera → tehniline (API aadress, saldode kontroll, arendusrežiim) kokku volditud.
+    // Sisselogimata (nt esmasel seadistamisel) või ilma API aadressita on tehniline osa kohe lahti.
+    var apiVorm =
       '  <form id="seadedVorm">' +
       '    <label>Apps Scripti API aadress (lõpeb /exec)' +
       '      <input name="url" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(API.apiUrl()) + '"></label>' +
@@ -420,14 +445,12 @@
       '      <button type="button" id="testiNupp" class="nupp">Testi ühendust</button>' +
       '      <button type="submit" class="nupp nupp-pohi">Salvesta</button></div>' +
       '    <p id="seadedTulemus" class="vaike"></p>' +
-      '  </form>' +
-      (API.seanss() && onAdmin()
-        ? '  <h2>Saldode kontroll</h2>' +
-          '  <p class="vaike">Arvutab iga toote saldo/oleku kõigist liikumistest uuesti ja võrdleb tabeli lehega Saldod. ' +
-          'Erinevus tekib ainult siis, kui Liikumiste lehte on käsitsi muudetud.</p>' +
-          '  <div class="nupurida nupurida-vasak"><button type="button" id="kontrolliSaldosid" class="nupp">Kontrolli saldosid</button></div>' +
-          '  <div id="saldoKontroll"></div>'
-        : '') +
+      '  </form>';
+    sisu.innerHTML =
+      '<section class="kaart kitsas seaded">' +
+      '  <h1>Seaded</h1>' +
+      (seanss ? '  <h2>Kasutaja</h2><p>' + esc(seanss.kasutaja.nimi) + (onAdmin() ? ' <span class="vaike">(admin)</span>' : '') + '</p>' +
+        '  <div class="nupurida nupurida-vasak"><button type="button" id="valjaNupp" class="nupp">Logi välja</button></div>' : '') +
       '  <h2>Kaamera</h2>' +
       '  <p class="vaike">Automaatne valik kasutab iPhone\'il tavalist (1×) tagakaamerat, mis ei vaheta lähedal objektiivi. ' +
       'Hoia koodi umbes 15–25 cm kaugusel – kaamera loeb täisresolutsioonis, nii et lähemale minna pole vaja. ' +
@@ -437,11 +460,19 @@
       '</select></label>' +
       '  <div class="nupurida nupurida-vasak"><button type="button" id="otsiKaameraid" class="nupp">Otsi kaameraid</button></div>' +
       '  <p id="kaameraTulemus" class="vaike"></p>' +
+      '  <details class="rohkem tehniline"' + (!seanss || !API.apiUrl() ? ' open' : '') + '><summary>Tehniline (ühendus, kontroll)</summary>' +
+      '  <h2>Ühendus</h2>' + apiVorm +
+      (seanss && onAdmin()
+        ? '  <h2>Saldode kontroll</h2>' +
+          '  <p class="vaike">Arvutab iga toote saldo/oleku kõigist liikumistest uuesti ja võrdleb tabeli lehega Saldod. ' +
+          'Erinevus tekib ainult siis, kui Liikumiste lehte on käsitsi muudetud.</p>' +
+          '  <div class="nupurida nupurida-vasak"><button type="button" id="kontrolliSaldosid" class="nupp">Kontrolli saldosid</button></div>' +
+          '  <div id="saldoKontroll"></div>'
+        : '') +
       '  <h2>Arendusrežiim</h2>' +
       '  <label class="linnuke"><input type="checkbox" id="arendus"' + (API.arendus() ? ' checked' : '') + '> Näita aegu (skannimisel ja siin)</label>' +
       '  <div id="ajad"></div>' +
-      (API.seanss() ? '  <h2>Kasutaja</h2><p>' + esc(API.seanss().kasutaja.nimi) + '</p>' +
-        '  <div class="nupurida nupurida-vasak"><button type="button" id="valjaNupp" class="nupp">Logi välja</button></div>' : '') +
+      '  </details>' +
       '  <p class="vaike">Rakenduse versioon ' + RAKENDUSE_VERSIOON + ' · <a href="#/avaleht">Tagasi</a></p>' +
       '</section>';
     var vorm = $('#seadedVorm');
@@ -598,8 +629,31 @@
   });
 
   // Teistes failides kasutatavad abifunktsioonid ja vaadete tabel
+  /**
+   * Nimekirjade filtrid (rippmenüüd ja linnukesed) kokkuvolditud kasti „Filtrid”.
+   * Telefonis ei võta need ruumi; kokkuvõttes on aktiivsete filtrite arv. Otsingulahter jääb välja.
+   */
+  function filtriKast(sisuHtml) {
+    return '<details class="filtrid"><summary>Filtrid <span class="filtrite-arv"></span></summary><div class="filtrid-sisu">' + sisuHtml + '</div></details>';
+  }
+  function uuendaFiltriKast(juur) {
+    Array.prototype.forEach.call((juur || document).querySelectorAll('details.filtrid'), function (d) {
+      var n = 0;
+      Array.prototype.forEach.call(d.querySelectorAll('select'), function (s) { if (s.value) n++; });
+      Array.prototype.forEach.call(d.querySelectorAll('input[type=checkbox]'), function (c) { if (c.checked) n++; });
+      Array.prototype.forEach.call(d.querySelectorAll('input[type=date]'), function (c) { if (c.value) n++; });
+      d.querySelector('.filtrite-arv').textContent = n ? '(' + n + ' valitud)' : '';
+      if (n && !d.dataset.avatud) { d.open = true; d.dataset.avatud = '1'; } // aktiivne filter jääb nähtavaks
+      if (!d.dataset.seotud) {
+        d.dataset.seotud = '1';
+        d.addEventListener('change', function () { uuendaFiltriKast(d.parentNode); });
+      }
+    });
+  }
+
   window.LAO = {
     esc: esc, $: $, teade: teade, aeg: aeg, hoivatud: hoivatud, modaal: modaal,
+    filtriKast: filtriKast, uuendaFiltriKast: uuendaFiltriKast,
     onAdmin: onAdmin, MODAALI_NUPUD: MODAALI_NUPUD,
     vaated: VAATED,
     /** Joonistab praeguse vaate uuesti */

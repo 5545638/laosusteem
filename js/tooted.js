@@ -30,12 +30,13 @@
       '      <button id="lisaToode" class="nupp nupp-pohi" type="button">+ Lisa toode</button></div></div>' +
       '  <div class="tooriba">' +
       '    <input id="fOtsing" type="search" placeholder="Otsi nimetuse, koodi või kategooria järgi" value="' + esc(filter.otsing) + '">' +
-      '    <select id="fTyyp"><option value="">Kõik tüübid</option><option value="VARUOSA">Varuosad</option><option value="TÖÖRIIST">Tööriistad</option></select>' +
-      '    <select id="fKategooria"></select>' +
-      '    <select id="fRiiul"></select>' +
-      '    <label class="linnuke"><input id="fMadal" type="checkbox"> Alla miinimumi</label>' +
-      '    <label class="linnuke"><input id="fNimeta" type="checkbox"> Nimi lisamata</label>' +
-      '    <label class="linnuke"><input id="fArhiiv" type="checkbox"> Näita arhiveerituid</label>' +
+      LAO.filtriKast(
+        '    <select id="fTyyp"><option value="">Kõik tüübid</option><option value="VARUOSA">Varuosad</option><option value="TÖÖRIIST">Tööriistad</option></select>' +
+        '    <select id="fKategooria"></select>' +
+        '    <select id="fRiiul"></select>' +
+        '    <label class="linnuke"><input id="fMadal" type="checkbox"> Alla miinimumi</label>' +
+        '    <label class="linnuke"><input id="fNimeta" type="checkbox"> Nimi lisamata</label>' +
+        '    <label class="linnuke"><input id="fArhiiv" type="checkbox"> Näita arhiveerituid</label>') +
       '  </div>' +
       '  <p id="tooteArv" class="vaike"></p>' +
       '  <div id="tooteTabel"><p>Laadin…</p></div>' +
@@ -78,6 +79,7 @@
         return '<option' + (k === filter.kategooria ? ' selected' : '') + '>' + esc(k) + '</option>';
       }).join('');
     $('#fRiiul').innerHTML = LAO.riiuliValikud(filter.riiul).replace('– pole määratud –', 'Kõik riiulid');
+    LAO.uuendaFiltriKast();
 
     var otsing = filter.otsing.trim().toLowerCase();
     var list = d.tooted.filter(function (t) {
@@ -104,20 +106,20 @@
     // Suure nimekirja korral näitame esimesed 500 (otsing kitsendab)
     var naita = list.slice(0, 500);
     $('#tooteTabel').innerHTML =
-      '<table class="tabel"><thead><tr><th>Kood</th><th>Nimetus</th><th>Tüüp</th><th>Kategooria</th>' +
+      '<table class="tabel tabel-kompakt"><thead><tr><th>Kood</th><th>Nimetus</th><th>Tüüp</th><th>Kategooria</th>' +
       '<th>Riiul</th><th>Saldo / olek</th><th>Min</th></tr></thead><tbody>' +
       naita.map(function (t) {
         var r = LAO.riiul(t.riiul_id);
         var klass = 'rida-klikitav' + (LAO.allMiinimumi(t) ? ' rida-madal' : '') + (t.arhiveeritud ? ' rida-arhiiv' : '');
         return '<tr class="' + klass + '" data-id="' + esc(t.id) + '">' +
-          '<td data-silt="Kood"><code>' + esc(t.koodid[0] ? t.koodid[0].kood : '') + '</code>' +
+          '<td data-silt="Kood" class="k-alam"><code>' + esc(t.koodid[0] ? t.koodid[0].kood : '') + '</code>' +
           (t.koodid.length > 1 ? ' <span class="vaike">+' + (t.koodid.length - 1) + '</span>' : '') + '</td>' +
-          '<td data-silt="Nimetus"><b>' + esc(t.nimetus) + '</b>' + (t.arhiveeritud ? ' <span class="silt">arhiveeritud</span>' : '') + komplektiMarge(t) + '</td>' +
-          '<td data-silt="Tüüp">' + esc(LAO.tyypNimi(t.tyyp)) + '</td>' +
-          '<td data-silt="Kategooria">' + esc(t.kategooria) + '</td>' +
-          '<td data-silt="Riiul">' + esc(r ? r.kood : '') + '</td>' +
-          '<td data-silt="Saldo / olek">' + LAO.seisHtml(t) + '</td>' +
-          '<td data-silt="Min">' + esc(LAO.arvTekst(t.miinimumkogus)) + '</td></tr>';
+          '<td data-silt="Nimetus" class="k-nimi"><b>' + esc(t.nimetus) + '</b>' + (t.arhiveeritud ? ' <span class="silt">arhiveeritud</span>' : '') + komplektiMarge(t) + '</td>' +
+          '<td data-silt="Tüüp" class="k-peida">' + esc(LAO.tyypNimi(t.tyyp)) + '</td>' +
+          '<td data-silt="Kategooria" class="k-alam">' + esc(t.kategooria) + '</td>' +
+          '<td data-silt="Riiul" class="k-alam">' + esc(r ? r.kood : '') + '</td>' +
+          '<td data-silt="Saldo / olek" class="k-seis">' + LAO.seisHtml(t) + '</td>' +
+          '<td data-silt="Min" class="k-alam" data-eesliide="min ">' + esc(LAO.arvTekst(t.miinimumkogus)) + '</td></tr>';
       }).join('') + '</tbody></table>' +
       (list.length > naita.length ? '<p class="vaike">Näidatakse esimesed 500. Kitsenda otsingut.</p>' : '');
 
@@ -256,7 +258,7 @@
       '<textarea name="kirjeldus" rows="2">' + esc(eel.kirjeldus || '') + '</textarea></label>';
     var riiul =
       '<label>Riiul<select name="riiul_id">' + LAO.riiuliValikud(eel.riiul_id || '') + '</select></label>' +
-      '<button type="button" class="nupp nupp-vaike skanni-riiul">📷 Skanni riiuli silt</button>';
+      '<button type="button" class="nupp nupp-vaike skanni-riiul">Skanni riiuli silt</button>';
     var muud =
       '<label class="ainult-varuosa">Ühik<select name="yhik">' + LAO.YHIKUD.map(function (y) {
         return '<option' + (y === (eel.yhik || 'tk') ? ' selected' : '') + '>' + y + '</option>';
@@ -307,6 +309,13 @@
       (t.alates ? ' <span class="vaike">alates ' + esc(LAO.aeg(t.alates)) + '</span>' : '') + '</p>' +
       (varuosa ? '  <p class="vaike">Keskmine ühikuhind: <b>' + (t.hind === null || t.hind === undefined ? 'puudub' : esc(LAO.rahaTekst(t.hind)) + '/' + esc(t.yhik)) + '</b>' +
         (t.hind !== null && t.hind !== undefined && t.saldo > 0 ? ' · laos kokku ' + esc(LAO.rahaTekst(Math.round(t.hind * t.saldo * 100) / 100)) : '') + '</p>' : '') +
+      // Kokkuvõte: kood ja riiul kohe näha, sagedased tegevused (silt, ajalugu) üleval
+      '  <p class="toote-info">' + (t.koodid[0] ? '<code>' + esc(t.koodid[0].kood) + '</code>' + (t.koodid.length > 1 ? ' <span class="vaike">+' + (t.koodid.length - 1) + '</span>' : '') : '') +
+      ' · Riiul <b>' + esc((LAO.riiul(t.riiul_id) || {}).kood || '–') + '</b></p>' +
+      '  <div class="nupurida nupurida-vasak">' +
+      '    <button class="nupp" id="prindiSilt"' + (t.ootel ? ' disabled title="Toode on veel serverisse saatmata"' : '') + '>Prindi silt</button>' +
+      '    <a class="nupp" href="#/ajalugu/' + encodeURIComponent(t.id) + '">Ajalugu</a>' +
+      '  </div>' +
       '</section>' +
 
       '<div class="kaksveergu">' +
@@ -342,7 +351,7 @@
             ? '<button class="nupp nupp-vaike nupp-oht" data-eemalda="' + esc(k.kood) + '">Eemalda</button>' : '') + '</td></tr>';
       }).join('') + '</tbody></table>' +
       '  <form id="koodiVorm" class="koodivorm">' +
-      '    <button type="button" id="koodSkanni" class="nupp nupp-pohi nupp-suur" style="margin-bottom:12px">📷 Skanni uus kood</button>' +
+      '    <button type="button" id="koodSkanni" class="nupp nupp-pohi nupp-suur" style="margin-bottom:12px">Skanni uus kood</button>' +
       '    <label>…või sisesta käsitsi<input name="kood" placeholder="Kood" autocapitalize="characters"></label>' +
       '    <label>Tüüp<select name="koodiTyyp"><option value="">Automaatne</option>' +
       LAO.KOODI_TYYBID.filter(function (x) { return x !== 'SISEKOOD'; }).map(function (x) { return '<option>' + x + '</option>'; }).join('') +
@@ -357,20 +366,18 @@
       (varuosa ? '' : komplektiHtml(t)) +
 
       (varuosa
-        ? '<section class="kaart">' +
-          '  <h2>Inventuur</h2>' +
+        ? '<details class="kaart kokkuvolditud">' +
+          '  <summary><h2>Inventuur</h2></summary>' +
           '  <p class="vaike">Sisesta laos tegelikult olev kogus. Süsteem salvestab vahe KORRIGEERIMISENA.</p>' +
           '  <form id="inventuurVorm" class="koodivorm" autocomplete="off">' +
           '    <label>Tegelik kogus (' + esc(t.yhik) + ')<input name="tegelik" inputmode="decimal" required></label>' +
           '    <label>Märkus<input name="markus" placeholder="valikuline"></label>' +
           '    <div class="nupurida"><button type="submit" class="nupp nupp-pohi">Salvesta inventuur</button></div>' +
           '  </form>' +
-          '</section>'
+          '</details>'
         : '') +
       '<section class="kaart">' +
       '  <div class="nupurida nupurida-vasak">' +
-      '    <button class="nupp" id="prindiSilt"' + (t.ootel ? ' disabled title="Toode on veel serverisse saatmata"' : '') + '>🖨 Prindi silt</button>' +
-      '    <a class="nupp" href="#/ajalugu/' + encodeURIComponent(t.id) + '">Ajalugu</a>' +
       (t.arhiveeritud
         ? '<button id="arhiiviNupp" class="nupp">Taasta arhiivist</button>'
         : '<button id="arhiiviNupp" class="nupp nupp-oht">Arhiveeri</button>') +
@@ -489,11 +496,11 @@
         : '<p class="vaike">Osi pole veel lisatud.</p>') +
       '  <form id="osaVorm" class="koodivorm" autocomplete="off">' +
       '    <label>Lisa olemasolev tööriist osaks<input name="kood" placeholder="Skanni või sisesta osa kood" autocapitalize="characters"></label>' +
-      '    <div class="nupurida"><button type="button" id="osaSkanni" class="nupp">📷 Skanni osa</button>' +
+      '    <div class="nupurida"><button type="button" id="osaSkanni" class="nupp">Skanni osa</button>' +
       '      <button type="submit" class="nupp nupp-pohi">Lisa osaks</button></div>' +
       '    <div class="nupurida nupurida-vasak"><button type="button" id="osaUus" class="nupp"' +
       (t.ootel ? ' disabled title="Tööriist on veel serverisse saatmata"' : '') + '>+ Lisa uus osa</button>' +
-      (osad.length ? '<button type="button" id="osadPrindi" class="nupp">🖨 Prindi komplekti sildid</button>' : '') + '</div>' +
+      (osad.length ? '<button type="button" id="osadPrindi" class="nupp">Prindi komplekti sildid</button>' : '') + '</div>' +
       '    <p class="vormi-viga" id="osaViga"></p>' +
       '  </form>' +
       '</section>';
